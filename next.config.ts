@@ -27,6 +27,16 @@ const contentSecurityPolicy = [
 
 const nextConfig: NextConfig = {
   cacheComponents: true,
+  async redirects() {
+    return [{
+      // The site moved to japannews.kieferland.dev. `has` values are anchored regexes, so only
+      // the exact old production host matches; previews and localhost are left alone.
+      source: "/:path*",
+      has: [{ type: "host", value: "hacker-news-japan\\.vercel\\.app" }],
+      destination: "https://japannews.kieferland.dev/:path*",
+      permanent: true,
+    }];
+  },
   async headers() {
     return [{
       source: "/:path*",
