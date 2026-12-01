@@ -8,7 +8,7 @@ This is a personal Hacker News app, built with AI assistance. It also provides a
 
 These checks cover specific behaviors; they do not establish that the whole application is secure.
 
-My consulting work focuses on application security, AI/LLM feature security, and security testing and automation for SaaS founders. See [Kiefer Land Consulting](https://kieferlandconsulting.com/) for review scope and contact details.
+My consulting work focuses on application security, LLM and agent security, and security testing and automation. See [Kiefer Land Consulting](https://kieferlandconsulting.com/) for review scope and contact details.
 
 ## Features
 
