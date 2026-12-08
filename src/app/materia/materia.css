@@ -7,7 +7,9 @@
    Colours come from the materia theme in tokens.css. This file only adds what tokens can't express:
    gradients, bevels, pixel type and the cursor sprite.
 
-   Fonts: Silkscreen and Press Start 2P (SIL OFL 1.1, see fonts/OFL.txt), loaded from ./fonts/ next to this file.
+   Fonts: Silkscreen and Press Start 2P (SIL OFL 1.1, see fonts/OFL.txt), loaded from ./fonts/ next to this file,
+   with the hand cursor sprite (fonts/materia-hand.png, from materia-ui). It is a file, not a data: URI, so a
+   strict img-src 'self' CSP needs no exception.
    materia-ui's own menu font, Reactor7, is CC BY-NC-SA (non-commercial only), so it is deliberately not used.
    Long-form text stays in Geist for readability; pixel type is for headings, labels and controls.
 
@@ -87,7 +89,9 @@
     #363862 100%
   );
   --kl-materia-shadow-text: 1px 1px 0 #000000;
-  --kl-materia-hand: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACMAAAAWCAYAAABKbiVHAAAEaUlEQVR4nKWWWVMiSxCFE8UNFRBEBPdwN6YnCPUf+LMNn/TBmIcrIRqDjgsjqMgOCq7gjS+dIhBFr3Mromm6s6ry5MmTWW2TLw6Hw7n7kb1SKX2Xvxz2rwIJBHyW3W6XtrY2eX5+1nt7e7s8Pj7K3d2dpFKy+7eg7P+FAbe7zyoUbiJer8vq6ekRr9crw8PDeue5UqlIIpGQ8/Nz6erqsngWeQH13vD5Bqx0Oh9pfAd4WysQXq/Lcjqd6qxYLMrt7a24XC7x+/0yNjYmi4uLMj09LW63W66vryUajcrR0ZFsbW1JrVYTm82mjFWrVWWN/93d3VIqlcThcKi9o6MD8JLL5SSZzERs76VhfHxcZmZmZGRkRBfFYjG5ubmRwcFBmZyclGAwKLOzszIxMSEDAwPy8PAgZ2dnEo/HX+i226W3t1edA6wRDDbSCYBsNqsBrK+vy48f/0TepIlIl5aWJBQKSV9fn7JitAEjCwsLOocUwRyR4QDGuAOMiGERoNhhx+zx9PQk+XxeOjs7FVwqldI1rzQDK36/15qampKVlRUFA/1swsJAIKBsGJ3wDhsbcd3f3ysLRA0T2AEEs4DEBhCzhjnYeGZNHQxAgsEha35+XtbW1jQVRGci9vl8KlgcwAYCJWIiJNpMJqMOTk9PlQVSyh4AwAYDsERa2JeUkabNzU3Z2NiQaPQogoDrzKCDubk5WV1dVYcGDBdaMVESBXpgXF1dqUNYQZSsw55MJiUcDiuD5XJZ57AGFgAHGALZ29tTrb0qbY/HacEAeqBC8vm8qh5ApqKImIuNzIANqCdK/uPw5OREDg4OZGdnR/dhwBTzCAh2YRPQv36dRhp7koLJ5UoR+gN6gM5SqaSLjVANADYxIsQ59GO7vLzUZ4CPjo4qm7AGQwQEM6lULpJK5V4VS3NjrKepsQ/kcjmNhkhwQnq4AwThGTBUAhUHI0YzzCEIdAaTDPT1nvPmYUe8pIlooPD4+Fg7KZvzzDCNizlowGxOoyMA+hKsbG9vqw2ABNLf318v82q1aiUSsvsRIGUGYeHQlGatVtOLrlsoFF51Ucqd96SPOQDnTrXRk2CUZ44H5sEUmhsaGmJvK5NpDcj+x7DLRBbjuFgsavkCjP+mizIAQUeGEfRBWg8PD7WiTM9AQ+l0Wp9hhkoDzEupF1qnyRyELCRKcp1IJLQEyT2Chg30gCihnh5Cc6Ry0A0lairp4uJC13E0mCZJVbEPgv5QM/xwIsfjcWt/f1+Wl5eVagAQCdpBJzzzH8oRNCwyDxtskE7mwKzpsNjQGeyxBvunYEhVOLy3Wy6Xtd9ks1ndnFQZEKTB9AeqjVTBBOkwzzDHfEBwCouIRYoAg6hjsYR22lZg3pzaodA3y3wymCPeCJroqBzeezwePXFhB+AEEYn8rH+j4LT5q/DT0m5+gQae/hxo5iDjYlBN5hQnevQBawA1emh0+NWvvZYfV9JicKDiHMZ+/z5/87X2FeefgvlsNIL9v86bx790clZBWWtmdwAAAABJRU5ErkJggg==");
+  /* Relative to this file. A rule in another stylesheet that uses this variable resolves the url against its own
+     location, so restate it there with an absolute path (see README). */
+  --kl-materia-hand: url("./fonts/materia-hand.png");
 }
 
 /* ---- Reusable window: put .kl-window on any box to make it an FF7 menu window. ---- */
@@ -341,12 +345,15 @@
   border-bottom: 0;
   border-radius: 2px;
 }
-[data-theme="materia"] .kl-row + .kl-row {
-  background: var(--kl-materia-divider) 0 0 / 100% 1px no-repeat;
+/* Divider above every row that has a visible row before it, so filtered lists (rows with [hidden]) get no stray line. */
+[data-theme="materia"] .kl-row:not([hidden]) ~ .kl-row {
+  background-image: var(--kl-materia-divider);
+  background-size: 100% 1px;
+  background-repeat: no-repeat;
 }
 [data-theme="materia"] .kl-row:hover,
 [data-theme="materia"] .kl-row:focus-within {
-  background: rgb(255 255 255 / 0.07);
+  background-color: rgb(255 255 255 / 0.07);
 }
 [data-theme="materia"] .kl-row::before {
   left: -30px;
@@ -393,6 +400,10 @@
   [data-theme="materia"] .kl-row::before,
   [data-theme="materia"] .kl-nav__links a::before {
     display: none;
+  }
+  [data-theme="materia"] .kl-input,
+  [data-theme="materia"] .kl-row {
+    background: none;
   }
   [data-theme="materia"] .kl-window,
   [data-theme="materia"] .kl-panel,

@@ -11,6 +11,10 @@
   --color-slate-200: #e2e4ee;
   --color-slate-300: #d4d6e4;
   --color-slate-400: #c8cadc;
+  /* The hand is served as a plain file from public/: the bundler would otherwise inline the small PNG
+     from materia.css as a data: URI, and a relative url() in a custom property resolves against the
+     stylesheet that uses it rather than materia.css. */
+  --kl-materia-hand: url("/materia-hand.png");
 }
 
 /* ---- Windows ---- */
