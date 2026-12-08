@@ -1,0 +1,409 @@
+/* Kiefer Land Design System: Materia theme chrome.
+   The look of materia-ui (https://materia-ui.com, MIT, by Bruce Blay): 1997 PlayStation Final Fantasy VII
+   menus. Four-corner blue gradient windows in a silver bevel, cyan pixel labels and the pointing-hand cursor.
+
+   Load after tokens.css and components.css, and set <html data-theme="materia">. Every rule is scoped to
+   [data-theme="materia"], so the file does nothing under the other themes.
+   Colours come from the materia theme in tokens.css. This file only adds what tokens can't express:
+   gradients, bevels, pixel type and the cursor sprite.
+
+   Fonts: Silkscreen and Press Start 2P (SIL OFL 1.1, see fonts/OFL.txt), loaded from ./fonts/ next to this file.
+   materia-ui's own menu font, Reactor7, is CC BY-NC-SA (non-commercial only), so it is deliberately not used.
+   Long-form text stays in Geist for readability; pixel type is for headings, labels and controls.
+
+   Unofficial fan styling. Final Fantasy VII is a trademark of Square Enix Holdings Co., Ltd. */
+
+@font-face {
+  font-family: "Materia Pixel";
+  src: url("./fonts/silkscreen-700.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Materia Num";
+  src: url("./fonts/press-start-2p-400.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+[data-theme="materia"] {
+  --kl-font-pixel: "Materia Pixel", "Geist Mono", ui-monospace, monospace;
+  --kl-font-num: "Materia Num", "Geist Mono", ui-monospace, monospace;
+
+  /* Window colour: FF7's Config > Window Color, four corners. Override these four to recolour every window. */
+  --kl-materia-win-tl: #0000b0;
+  --kl-materia-win-tr: #000080;
+  --kl-materia-win-bl: #000050;
+  --kl-materia-win-br: #000020;
+
+  /* Silver bevel, outside to inside. */
+  --kl-materia-bevel-outer: #101016;
+  --kl-materia-bevel-slope: #7e808a;
+  --kl-materia-bevel-light: #eceef2;
+  --kl-materia-bevel-mid: #989aa8;
+  --kl-materia-bevel-inner: #44466c;
+  --kl-materia-bevel-shadow: #181a48;
+  --kl-materia-radius: 6px;
+
+  --kl-materia-window:
+    radial-gradient(
+      ellipse 95% 95% at 0% 0%,
+      var(--kl-materia-win-tl) 0%,
+      transparent 74%
+    ),
+    radial-gradient(
+      ellipse 95% 95% at 100% 0%,
+      var(--kl-materia-win-tr) 0%,
+      transparent 74%
+    ),
+    radial-gradient(
+      ellipse 95% 95% at 0% 100%,
+      var(--kl-materia-win-bl) 0%,
+      transparent 74%
+    ),
+    radial-gradient(
+      ellipse 95% 95% at 100% 100%,
+      var(--kl-materia-win-br) 0%,
+      transparent 74%
+    ),
+    linear-gradient(135deg, var(--kl-materia-win-tl), var(--kl-materia-win-br));
+  --kl-materia-frame:
+    inset 0 0 0 1px var(--kl-materia-bevel-mid),
+    inset 0 0 0 2px var(--kl-materia-bevel-inner),
+    inset 0 0 0 3px var(--kl-materia-bevel-shadow),
+    0 0 0 1px var(--kl-materia-bevel-slope),
+    0 0 0 2px var(--kl-materia-bevel-outer), 0 3px 10px rgb(0 0 0 / 0.75);
+  --kl-materia-frame-sm:
+    inset 0 0 0 1px var(--kl-materia-bevel-mid),
+    inset 0 0 0 2px var(--kl-materia-bevel-inner),
+    0 0 0 1px var(--kl-materia-bevel-slope),
+    0 0 0 2px var(--kl-materia-bevel-outer);
+  --kl-materia-divider: linear-gradient(
+    to bottom,
+    #181828 0%,
+    #e8e8ee 45%,
+    #363862 100%
+  );
+  --kl-materia-shadow-text: 1px 1px 0 #000000;
+  --kl-materia-hand: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACMAAAAWCAYAAABKbiVHAAAEaUlEQVR4nKWWWVMiSxCFE8UNFRBEBPdwN6YnCPUf+LMNn/TBmIcrIRqDjgsjqMgOCq7gjS+dIhBFr3Mromm6s6ry5MmTWW2TLw6Hw7n7kb1SKX2Xvxz2rwIJBHyW3W6XtrY2eX5+1nt7e7s8Pj7K3d2dpFKy+7eg7P+FAbe7zyoUbiJer8vq6ekRr9crw8PDeue5UqlIIpGQ8/Nz6erqsngWeQH13vD5Bqx0Oh9pfAd4WysQXq/Lcjqd6qxYLMrt7a24XC7x+/0yNjYmi4uLMj09LW63W66vryUajcrR0ZFsbW1JrVYTm82mjFWrVWWN/93d3VIqlcThcKi9o6MD8JLL5SSZzERs76VhfHxcZmZmZGRkRBfFYjG5ubmRwcFBmZyclGAwKLOzszIxMSEDAwPy8PAgZ2dnEo/HX+i226W3t1edA6wRDDbSCYBsNqsBrK+vy48f/0TepIlIl5aWJBQKSV9fn7JitAEjCwsLOocUwRyR4QDGuAOMiGERoNhhx+zx9PQk+XxeOjs7FVwqldI1rzQDK36/15qampKVlRUFA/1swsJAIKBsGJ3wDhsbcd3f3ysLRA0T2AEEs4DEBhCzhjnYeGZNHQxAgsEha35+XtbW1jQVRGci9vl8KlgcwAYCJWIiJNpMJqMOTk9PlQVSyh4AwAYDsERa2JeUkabNzU3Z2NiQaPQogoDrzKCDubk5WV1dVYcGDBdaMVESBXpgXF1dqUNYQZSsw55MJiUcDiuD5XJZ57AGFgAHGALZ29tTrb0qbY/HacEAeqBC8vm8qh5ApqKImIuNzIANqCdK/uPw5OREDg4OZGdnR/dhwBTzCAh2YRPQv36dRhp7koLJ5UoR+gN6gM5SqaSLjVANADYxIsQ59GO7vLzUZ4CPjo4qm7AGQwQEM6lULpJK5V4VS3NjrKepsQ/kcjmNhkhwQnq4AwThGTBUAhUHI0YzzCEIdAaTDPT1nvPmYUe8pIlooPD4+Fg7KZvzzDCNizlowGxOoyMA+hKsbG9vqw2ABNLf318v82q1aiUSsvsRIGUGYeHQlGatVtOLrlsoFF51Ucqd96SPOQDnTrXRk2CUZ44H5sEUmhsaGmJvK5NpDcj+x7DLRBbjuFgsavkCjP+mizIAQUeGEfRBWg8PD7WiTM9AQ+l0Wp9hhkoDzEupF1qnyRyELCRKcp1IJLQEyT2Chg30gCihnh5Cc6Ry0A0lairp4uJC13E0mCZJVbEPgv5QM/xwIsfjcWt/f1+Wl5eVagAQCdpBJzzzH8oRNCwyDxtskE7mwKzpsNjQGeyxBvunYEhVOLy3Wy6Xtd9ks1ndnFQZEKTB9AeqjVTBBOkwzzDHfEBwCouIRYoAg6hjsYR22lZg3pzaodA3y3wymCPeCJroqBzeezwePXFhB+AEEYn8rH+j4LT5q/DT0m5+gQae/hxo5iDjYlBN5hQnevQBawA1emh0+NWvvZYfV9JicKDiHMZ+/z5/87X2FeefgvlsNIL9v86bx790clZBWWtmdwAAAABJRU5ErkJggg==");
+}
+
+/* ---- Reusable window: put .kl-window on any box to make it an FF7 menu window. ---- */
+[data-theme="materia"] .kl-window,
+[data-theme="materia"] .kl-panel,
+[data-theme="materia"] .kl-term,
+[data-theme="materia"] .kl-rows {
+  background: var(--kl-materia-window);
+  border: 2px solid var(--kl-materia-bevel-light);
+  border-radius: var(--kl-materia-radius);
+  box-shadow: var(--kl-materia-frame);
+}
+[data-theme="materia"] .kl-window {
+  padding: var(--kl-space-4);
+}
+
+/* ---- Base ---- */
+[data-theme="materia"] .kl {
+  text-shadow: var(--kl-materia-shadow-text);
+}
+[data-theme="materia"] .kl :focus-visible {
+  outline-color: var(--kl-accent);
+}
+
+/* Pixel type for headings and labels. Body text and prose stay in Geist. */
+[data-theme="materia"] .kl-display,
+[data-theme="materia"] .kl-h1,
+[data-theme="materia"] .kl-h2,
+[data-theme="materia"] .kl-h3,
+[data-theme="materia"] .kl h1,
+[data-theme="materia"] .kl h2,
+[data-theme="materia"] .kl h3 {
+  font-family: var(--kl-font-pixel);
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  text-shadow: 2px 2px 0 #000000;
+}
+[data-theme="materia"] .kl-label {
+  font-family: var(--kl-font-pixel);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--kl-accent);
+  text-shadow:
+    1.5px 1.5px 0 #000000,
+    0 -0.5px 0 #7cf4ff;
+}
+
+[data-theme="materia"] .kl-link {
+  color: var(--kl-accent);
+}
+[data-theme="materia"] .kl-link:hover {
+  color: var(--kl-warning);
+}
+
+/* ---- The hand cursor ---- */
+[data-theme="materia"] .kl-btn::before,
+[data-theme="materia"] .kl-row::before,
+[data-theme="materia"] .kl-nav__links a::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 35px;
+  height: 22px;
+  margin-top: -11px;
+  background: var(--kl-materia-hand) no-repeat center / contain;
+  image-rendering: pixelated;
+  filter: drop-shadow(2px 3px 1px rgb(0 0 0 / 0.85));
+  opacity: 0;
+  pointer-events: none;
+  z-index: 4;
+}
+[data-theme="materia"]
+  .kl-btn:hover:not(:disabled):not([aria-disabled="true"])::before,
+[data-theme="materia"] .kl-btn:focus-visible::before,
+[data-theme="materia"] .kl-row:hover::before,
+[data-theme="materia"] .kl-row:focus-within::before,
+[data-theme="materia"] .kl-nav__links a:hover::before,
+[data-theme="materia"] .kl-nav__links a:focus-visible::before,
+[data-theme="materia"] .kl-nav__links a[aria-current="page"]::before {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-theme="materia"] .kl-btn:focus-visible::before,
+  [data-theme="materia"] .kl-row:focus-within::before,
+  [data-theme="materia"] .kl-nav__links a:focus-visible::before {
+    animation: kl-materia-bob 0.8s steps(2, end) infinite;
+  }
+  @keyframes kl-materia-bob {
+    50% {
+      transform: translateX(-3px);
+    }
+  }
+}
+
+/* ---- Button ---- */
+[data-theme="materia"] .kl-btn {
+  position: relative;
+  font-family: var(--kl-font-pixel);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--kl-foreground);
+  text-shadow: 2px 2px 0 #000000;
+  background: var(--kl-materia-window);
+  border: 2px solid var(--kl-materia-bevel-light);
+  border-radius: var(--kl-materia-radius);
+  box-shadow: var(--kl-materia-frame-sm);
+}
+[data-theme="materia"] .kl-btn::before {
+  left: -26px;
+}
+[data-theme="materia"] .kl-btn:hover {
+  background: var(--kl-materia-window);
+  color: var(--kl-accent);
+}
+[data-theme="materia"] .kl-btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+[data-theme="materia"] .kl-btn--primary,
+[data-theme="materia"] .kl-btn--primary:hover {
+  color: var(--kl-warning);
+  border-color: var(--kl-materia-bevel-light);
+}
+[data-theme="materia"] .kl-btn--ghost {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  color: var(--kl-foreground-muted);
+}
+[data-theme="materia"] .kl-btn--ghost:hover {
+  background: transparent;
+  color: var(--kl-foreground);
+}
+[data-theme="materia"] .kl-btn:disabled,
+[data-theme="materia"] .kl-btn[aria-disabled="true"] {
+  color: var(--kl-foreground-subtle);
+  background: transparent;
+  border: 2px dashed var(--kl-border-strong);
+  box-shadow: none;
+}
+
+/* ---- Badge ---- */
+[data-theme="materia"] .kl-badge {
+  font-family: var(--kl-font-pixel);
+  font-weight: 700;
+  color: var(--kl-foreground);
+  background: linear-gradient(
+    153deg,
+    var(--kl-materia-win-tl) 0%,
+    var(--kl-materia-win-br) 100%
+  );
+  border: 2px solid var(--kl-materia-bevel-light);
+  border-radius: 4px;
+  box-shadow:
+    inset 0 0 0 1px var(--kl-materia-bevel-inner),
+    0 0 0 1px var(--kl-materia-bevel-outer);
+}
+[data-theme="materia"] .kl-badge--ok {
+  color: var(--kl-accent);
+}
+[data-theme="materia"] .kl-badge--err {
+  color: var(--kl-danger);
+}
+[data-theme="materia"] .kl-badge--warn {
+  color: var(--kl-warning);
+}
+[data-theme="materia"] .kl-badge--info {
+  color: var(--kl-info);
+}
+
+/* ---- Input: FF7 name-entry dashes under the text ---- */
+[data-theme="materia"] .kl-control__prompt {
+  color: var(--kl-accent);
+}
+[data-theme="materia"] .kl-control {
+  background: var(--kl-materia-window);
+  border: 2px solid var(--kl-materia-bevel-light);
+  border-radius: var(--kl-materia-radius);
+  box-shadow: var(--kl-materia-frame-sm);
+}
+[data-theme="materia"] .kl-control:focus-within {
+  border-color: var(--kl-materia-bevel-light);
+  outline: 2px solid var(--kl-accent);
+  outline-offset: 2px;
+}
+[data-theme="materia"] .kl-input {
+  background: repeating-linear-gradient(
+      to right,
+      #6462c4 0 14px,
+      transparent 14px 18px
+    )
+    0 100% / 100% 2px no-repeat;
+}
+[data-theme="materia"] .kl-input:focus {
+  background-image: repeating-linear-gradient(
+    to right,
+    #9e9cf8 0 14px,
+    transparent 14px 18px
+  );
+}
+[data-theme="materia"] .kl-field--error .kl-control {
+  border-color: var(--kl-danger);
+}
+
+/* ---- Panel and terminal: windows with a bevelled divider under the bar ---- */
+[data-theme="materia"] .kl-panel__bar,
+[data-theme="materia"] .kl-term__bar {
+  font-family: var(--kl-font-pixel);
+  font-weight: 700;
+  color: var(--kl-accent);
+  border-bottom: 0;
+  background: var(--kl-materia-divider) 0 100% / 100% 3px no-repeat;
+  padding-bottom: calc(var(--kl-space-2) + 3px);
+}
+[data-theme="materia"] .kl-term__body {
+  color: var(--kl-foreground);
+}
+
+/* ---- Nav: a slim window across the top ---- */
+[data-theme="materia"] .kl-nav {
+  background: var(--kl-materia-window);
+  border: 2px solid var(--kl-materia-bevel-light);
+  border-radius: var(--kl-materia-radius);
+  box-shadow: var(--kl-materia-frame);
+}
+[data-theme="materia"] .kl-nav__home {
+  font-family: var(--kl-font-pixel);
+  font-weight: 700;
+  text-shadow: 2px 2px 0 #000000;
+}
+[data-theme="materia"] .kl-nav__links a {
+  position: relative;
+  padding-left: var(--kl-space-6);
+  color: var(--kl-foreground-muted);
+}
+[data-theme="materia"] .kl-nav__links a::before {
+  left: -14px;
+}
+[data-theme="materia"] .kl-nav__links a:hover,
+[data-theme="materia"] .kl-nav__links a[aria-current="page"] {
+  color: var(--kl-foreground);
+  text-decoration: none;
+}
+
+/* ---- Rows: a menu list inside one window; the hand points at the hovered row ---- */
+[data-theme="materia"] .kl-rows {
+  padding: var(--kl-space-2) var(--kl-space-2) var(--kl-space-2)
+    var(--kl-space-8);
+}
+[data-theme="materia"] .kl-row {
+  position: relative;
+  border-bottom: 0;
+  border-radius: 2px;
+}
+[data-theme="materia"] .kl-row + .kl-row {
+  background: var(--kl-materia-divider) 0 0 / 100% 1px no-repeat;
+}
+[data-theme="materia"] .kl-row:hover,
+[data-theme="materia"] .kl-row:focus-within {
+  background: rgb(255 255 255 / 0.07);
+}
+[data-theme="materia"] .kl-row::before {
+  left: -30px;
+}
+[data-theme="materia"] .kl-row__index {
+  font-family: var(--kl-font-num);
+  font-size: 11px;
+  color: var(--kl-accent);
+}
+[data-theme="materia"] .kl-row__title:hover {
+  color: var(--kl-warning);
+}
+
+[data-theme="materia"] .kl-cursor {
+  background: var(--kl-accent);
+}
+
+/* ---- Print: drop the game chrome, keep a clean black-on-white page ---- */
+@media print {
+  [data-theme="materia"] {
+    --kl-background: #ffffff;
+    --kl-surface: #ffffff;
+    --kl-surface-raised: #ffffff;
+    --kl-border: #cccccc;
+    --kl-border-strong: #666666;
+    --kl-foreground: #000000;
+    --kl-foreground-muted: #333333;
+    --kl-foreground-subtle: #555555;
+    --kl-accent: #000000;
+    --kl-accent-muted: #eeeeee;
+    --kl-danger: #000000;
+    --kl-warning: #000000;
+    --kl-info: #000000;
+    --kl-materia-window: none;
+    color-scheme: light;
+  }
+  [data-theme="materia"] *,
+  [data-theme="materia"] *::before,
+  [data-theme="materia"] *::after {
+    text-shadow: none !important;
+    box-shadow: none !important;
+  }
+  [data-theme="materia"] .kl-btn::before,
+  [data-theme="materia"] .kl-row::before,
+  [data-theme="materia"] .kl-nav__links a::before {
+    display: none;
+  }
+  [data-theme="materia"] .kl-window,
+  [data-theme="materia"] .kl-panel,
+  [data-theme="materia"] .kl-term,
+  [data-theme="materia"] .kl-rows,
+  [data-theme="materia"] .kl-nav,
+  [data-theme="materia"] .kl-btn,
+  [data-theme="materia"] .kl-control,
+  [data-theme="materia"] .kl-badge {
+    background: none;
+    border: 1px solid var(--kl-border);
+    border-radius: 0;
+  }
+}
