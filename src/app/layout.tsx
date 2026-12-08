@@ -4,6 +4,8 @@ import { SpeedInsights } from "@vercel/speed-insights/next";
 import "@fontsource-variable/geist";
 import "@fontsource-variable/geist-mono";
 import "./globals.css";
+import "./materia/materia.css";
+import "./materia/site.css";
 
 export const metadata: Metadata = {
   title: "Hacker News Japan",
@@ -19,7 +21,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className="dark scroll-smooth">
+    <html lang="en" className="dark scroll-smooth" data-theme="materia">
       <body className="font-sans antialiased">
         <div className="min-h-screen w-full">
           {children}

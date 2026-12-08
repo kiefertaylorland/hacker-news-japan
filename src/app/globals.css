@@ -127,6 +127,30 @@
     --radius: 0.125rem;
   }
 
+  /* Materia theme (Kiefer Land Design System, dist/shadcn-vars.css): FF7-menu blues with a cyan
+     accent. Active while <html data-theme="materia">; materia/site.css adds the window chrome. */
+  [data-theme="materia"] {
+    --background: 240 100% 2%; /* background (materia) #00000c */
+    --foreground: 240 15% 95%; /* foreground (materia) #f0f0f4 */
+    --card: 240 100% 25%; /* surface (materia) #000080 */
+    --card-foreground: 240 15% 95%; /* foreground (materia) #f0f0f4 */
+    --popover: 240 100% 35%; /* surface-raised (materia) #0000b0 */
+    --popover-foreground: 240 15% 95%; /* foreground (materia) #f0f0f4 */
+    --primary: 191 79% 56%; /* accent (materia) #38c8e8 */
+    --primary-foreground: 240 100% 6%; /* on-accent (materia) #000020 */
+    --secondary: 240 100% 35%; /* surface-raised (materia) #0000b0 */
+    --secondary-foreground: 240 15% 95%; /* foreground (materia) #f0f0f4 */
+    --muted: 240 100% 35%; /* surface-raised (materia) #0000b0 */
+    --muted-foreground: 234 22% 82%; /* foreground-muted (materia) #c8cadc */
+    --accent: 240 100% 35%; /* surface-raised (materia) #0000b0 */
+    --accent-foreground: 240 15% 95%; /* foreground (materia) #f0f0f4 */
+    --destructive: 0 100% 77%; /* danger (materia) #ff8a8a */
+    --destructive-foreground: 240 100% 6%; /* on-accent (materia) #000020 */
+    --border: 237 23% 35%; /* border (materia) #44466c */
+    --input: 233 8% 63%; /* border-strong (materia) #989aa8 */
+    --ring: 191 79% 56%; /* accent (materia) #38c8e8 */
+  }
+
   @media (prefers-reduced-motion: reduce) {
     *,
     *::before,
