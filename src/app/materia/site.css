@@ -164,6 +164,15 @@
   box-shadow: inset 0 0 0 1px var(--kl-materia-bevel-inner), 0 0 0 1px var(--kl-materia-bevel-outer);
 }
 
+/* materia-controls.js draws its toggles and drop-down into [data-kl-controls]. Their 32px height
+   would beat the site's 44px touch-target rule, so restore it on touch screens. */
+@media (pointer: coarse) {
+  .kl-materia-toggle,
+  .kl-materia-select {
+    min-height: 44px;
+  }
+}
+
 @media print {
   [data-theme="materia"] .nav-link::before,
   [data-theme="materia"] .story-row::before {

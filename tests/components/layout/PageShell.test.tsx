@@ -20,4 +20,12 @@ describe("PageShell navigation", () => {
     expect(screen.getByRole("link", { name: "Skip to content" })).toHaveAttribute("href", "#main-content");
     expect(screen.getByRole("main")).toHaveAttribute("id", "main-content");
   });
+
+  it("leaves an empty Materia controls mount beside the main navigation", () => {
+    render(<PageShell>Page content</PageShell>);
+    const navigation = screen.getByRole("navigation", { name: "Main navigation" });
+    const mount = navigation.nextElementSibling;
+    expect(mount).toHaveAttribute("data-kl-controls");
+    expect(mount).toBeEmptyDOMElement();
+  });
 });
