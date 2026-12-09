@@ -278,8 +278,9 @@ function colourSelect(doc, current) {
 }
 
 export function init(doc = document, win = window) {
-  if (doc.documentElement.dataset.klControls === "ready") return null;
-  doc.documentElement.dataset.klControls = "ready";
+  // Run once per page. The flag must not be data-kl-controls, or <html> itself would match the mount selector.
+  if (doc.documentElement.dataset.klMateria === "ready") return null;
+  doc.documentElement.dataset.klMateria = "ready";
 
   const prefs = loadPrefs(doc, win);
   applyPreset(doc, prefs.preset);
