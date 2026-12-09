@@ -371,7 +371,6 @@
   background: var(--kl-accent);
 }
 
-/* ---- Print: drop the game chrome, keep a clean black-on-white page ---- */
 /* ---- Controls: SFX, Music and window colour (materia-controls.js draws them into [data-kl-controls]) ---- */
 .kl-materia-controls {
   display: inline-flex;
@@ -431,6 +430,7 @@
   background: var(--kl-materia-win-br);
 }
 
+/* ---- Print: drop the game chrome, keep a clean black-on-white page ---- */
 @media print {
   [data-theme="materia"] {
     --kl-background: #ffffff;
