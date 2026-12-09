@@ -42,7 +42,7 @@ describe("discussion page", () => {
     vi.mocked(listCommentReactions).mockResolvedValue({ upvoted: ["local-1"], favorited: ["local-2"] });
     await renderServerPage(page());
     expect(listCommentReactions).toHaveBeenCalledWith(authUser.id, ["local-1", "local-2"]);
-    const [first, second] = screen.getAllByRole("listitem");
+    const [first, second] = within(screen.getByRole("main")).getAllByRole("listitem");
     expect(within(first).getByRole("button", { name: "Upvoted comment" })).toHaveAttribute("aria-pressed", "true");
     expect(within(first).getByRole("button", { name: "favorite" })).toHaveAttribute("aria-pressed", "false");
     expect(within(second).getByRole("button", { name: "Upvote comment" })).toHaveAttribute("aria-pressed", "false");

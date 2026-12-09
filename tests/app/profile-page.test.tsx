@@ -51,7 +51,7 @@ describe("profile page", () => {
       "upvoted submissions / comments (private)", "favorite submissions / comments (private)",
     ]);
     expect(within(table).getByRole("link", { name: "upvoted submissions" })).not.toHaveAttribute("aria-current");
-    expect(screen.queryByRole("list")).not.toBeInTheDocument();
+    expect(within(screen.getByRole("main")).queryByRole("list")).not.toBeInTheDocument();
     expect(listUpvotedStories).not.toHaveBeenCalled();
   });
 
@@ -108,7 +108,7 @@ describe("profile page", () => {
       cleanup();
       await renderServerPage(page(view));
       expect(screen.getByText("Nothing here yet.")).toBeInTheDocument();
-      expect(screen.queryByRole("list")).not.toBeInTheDocument();
+      expect(within(screen.getByRole("main")).queryByRole("list")).not.toBeInTheDocument();
     }
     vi.mocked(listUpvotedComments).mockClear();
     for (const view of ["unknown", "toString", ["upvoted-comments", "favorite-comments"]]) {

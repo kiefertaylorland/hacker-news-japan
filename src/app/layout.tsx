@@ -7,6 +7,7 @@ import "@fontsource-variable/geist-mono";
 import "./globals.css";
 import "./materia/materia.css";
 import "./materia/site.css";
+import "./site-nav.css";
 
 export const metadata: Metadata = {
   title: "Hacker News Japan",

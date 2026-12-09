@@ -1,0 +1,50 @@
+/* Kiefer Land site navigation. Generated copy from design-system/dist/site-nav.css.
+   Plain links work without JavaScript. This layer deliberately stays quiet beside Materia windows. */
+.kl-project-nav {
+  box-sizing: border-box;
+  width: calc(100% - 32px);
+  max-width: 1168px;
+  margin: 0 auto;
+  padding: 8px 0;
+  color: #c8cadc;
+  background: #00000c;
+  border-bottom: 1px solid #44466c;
+  font: 400 13px/1.5 "Geist Mono Variable", "Geist Mono", ui-monospace, monospace;
+  letter-spacing: normal;
+  text-transform: none;
+  text-shadow: none;
+}
+.kl-project-nav ul {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.kl-project-nav li { margin: 0; padding: 0; min-width: 0; }
+.kl-project-nav a {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 12px;
+  color: inherit;
+  font: inherit;
+  text-decoration: none;
+  border-radius: 2px;
+  overflow-wrap: anywhere;
+}
+.kl-project-nav a[aria-current="true"] {
+  color: #38c8e8;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
+}
+.kl-project-nav a:hover { color: #f0f0f4; background: #18207a; }
+.kl-project-nav a:focus-visible { outline: 2px solid #38c8e8; outline-offset: -2px; }
+@media (max-width: 600px) {
+  .kl-project-nav a { padding-inline: 10px; }
+}
+@media print { .kl-project-nav { display: none !important; } }

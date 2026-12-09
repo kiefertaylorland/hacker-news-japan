@@ -7,6 +7,7 @@ export function PageShell({ children, activePage }: { children: ReactNode; activ
   return (
     <div className="min-h-screen">
       <a href="#main-content" className="skip-link">Skip to content</a>
+      <nav className="kl-project-nav" aria-label="Kiefer Land sites"><ul><li><a href="https://kieferland.dev/">Hub</a></li><li><a href="https://consulting.kieferland.dev/">Consulting</a></li><li><a href="https://blog.kieferland.dev/">Writing</a></li><li><a href="https://resume.kieferland.dev/">Resume</a></li><li><a href="https://news.kieferland.dev/">News</a></li><li><a href="https://japannews.kieferland.dev/" aria-current="true">Japan News</a></li><li><a href="https://learn.kieferland.dev/">AI Security Workbench</a></li></ul></nav>
       <div className="site-masthead">
         <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-x-8 gap-y-2 px-4 py-3 sm:px-6">
           <Link href="/" className="inline-flex min-h-11 items-center gap-3 font-semibold tracking-tight">

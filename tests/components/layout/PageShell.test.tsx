@@ -21,6 +21,14 @@ describe("PageShell navigation", () => {
     expect(screen.getByRole("main")).toHaveAttribute("id", "main-content");
   });
 
+  it("offers all sites, identifies Japan News and keeps skip navigation first", () => {
+    render(<PageShell>Page content</PageShell>);
+    const navigation = screen.getByRole("navigation", { name: "Kiefer Land sites" });
+    expect(within(navigation).getAllByRole("link")).toHaveLength(7);
+    expect(within(navigation).getByRole("link", { current: true })).toHaveAccessibleName("Japan News");
+    expect(screen.getAllByRole("link")[0]).toHaveAccessibleName("Skip to content");
+  });
+
   it("leaves an empty Materia controls mount beside the main navigation", () => {
     render(<PageShell>Page content</PageShell>);
     const navigation = screen.getByRole("navigation", { name: "Main navigation" });
