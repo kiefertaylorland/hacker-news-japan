@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Script from "next/script";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import "@fontsource-variable/geist";
@@ -28,6 +29,7 @@ export default function RootLayout({
         </div>
         <Analytics />
         <SpeedInsights />
+        <Script src="/materia/materia-controls.js" type="module" strategy="afterInteractive" />
       </body>
     </html>
   );

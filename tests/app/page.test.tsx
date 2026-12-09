@@ -33,6 +33,12 @@ vi.mock("@/components/dashboard/DashboardSkeleton", () => ({
   DashboardSkeleton: () => createElement("div", null, "Dashboard skeleton"),
 }));
 
+// next/script renders nothing on the server, so expose its props to check how the controls load.
+vi.mock("next/script", () => ({
+  default: ({ src, type, strategy }: { src: string; type: string; strategy: string }) =>
+    createElement("script", { src, type, "data-strategy": strategy }),
+}));
+
 vi.mock("@/lib/auth/user", () => ({
   getCurrentUser: vi.fn(async () => ({ id: "user-1", name: "octocat", avatarUrl: null })),
 }));
@@ -109,6 +115,9 @@ describe("app entry points", () => {
     expect(markup).toContain("dark scroll-smooth");
     expect(markup).toContain("font-sans antialiased");
     expect(markup).toContain("Child content");
+    expect(markup).toContain(
+      '<script src="/materia/materia-controls.js" type="module" data-strategy="afterInteractive"></script>'
+    );
 
     expect(metadata.title).toBe("Hacker News Japan");
     expect(metadata.description).toContain("Japan");

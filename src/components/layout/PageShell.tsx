@@ -18,6 +18,7 @@ export function PageShell({ children, activePage }: { children: ReactNode; activ
             <Link className="nav-link" href="/saved" aria-current={activePage === "/saved" ? "page" : undefined}>Saved</Link>
             <Link className="nav-link" href="/profile" aria-current={activePage === "/profile" ? "page" : undefined}>Profile</Link>
           </nav>
+          <div data-kl-controls suppressHydrationWarning />
         </div>
       </div>
       <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-5xl space-y-6 px-4 py-6 sm:space-y-8 sm:px-6 sm:py-10">
