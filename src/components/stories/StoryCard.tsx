@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { memo } from "react";
-import { cn, formatRelativeTime } from "@/lib/utils";
+import { cn, formatExactTime, formatRelativeTime } from "@/lib/utils";
 import { getDomain, getStoryUrl, hnItemUrl } from "@/lib/url";
 import type { HNStory } from "@/lib/types";
 import {
@@ -22,6 +22,8 @@ interface StoryCardProps {
   saveError?: string;
   onRetrySave?: (id: string) => void;
   onToggleSave?: (story: HNStory) => void;
+  /** Signed-out visitors see the vote as a sign-in prompt. */
+  signedIn?: boolean;
 }
 
 const STORY_PRESENTATION = {
@@ -37,24 +39,23 @@ const STORY_PRESENTATION = {
     label: "Job",
     badge: "border-slate-500/30 bg-slate-500/15 text-slate-300",
   },
-  story: {
-    label: "Story",
-    badge: "border-amber-500/30 bg-amber-500/15 text-amber-300",
-  },
 };
 
 function getStoryPresentation(tags: string[]) {
   if (tags.includes("ask_hn")) return STORY_PRESENTATION.ask_hn;
   if (tags.includes("show_hn")) return STORY_PRESENTATION.show_hn;
   if (tags.includes("job")) return STORY_PRESENTATION.job;
-  return STORY_PRESENTATION.story;
+  // Ordinary stories are the default, so they carry no badge.
+  return null;
 }
 
 // Memoized so a loading flip on the grid does not repaint 30 cards.
-export const StoryCard = memo(function StoryCard({ story, isSaved = false, isPending = false, saveError, onRetrySave, onToggleSave }: StoryCardProps) {
+export const StoryCard = memo(function StoryCard({ story, isSaved = false, isPending = false, saveError, onRetrySave, onToggleSave, signedIn }: StoryCardProps) {
   const domain = getDomain(story.url);
   const storyUrl = getStoryUrl(story.url, hnItemUrl(story.objectID));
   const presentation = getStoryPresentation(story._tags);
+  const comments = story.num_comments ?? 0;
+  const commentsLabel = comments === 1 ? "comment" : "comments";
 
   return (
     <article className="group story-motion story-row min-w-0 rounded-sm" aria-label={story.title}>
@@ -65,18 +66,16 @@ export const StoryCard = memo(function StoryCard({ story, isSaved = false, isPen
               {story.title}
             </a>
           </h3>
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
-            <Badge variant="outline" className={cn("shrink-0 rounded-full px-2 py-0.5", presentation.badge)}>{presentation.label}</Badge>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-0 text-xs text-muted-foreground">
+            {presentation && <Badge variant="outline" className={cn("shrink-0 rounded-full px-2 py-0.5", presentation.badge)}>{presentation.label}</Badge>}
             {story.url && <span className="max-w-full truncate font-mono">{domain}</span>}
-          </div>
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
-            <VoteButton storyId={story.objectID} points={story.points} />
-            <Link href={`/stories/${story.objectID}`} aria-label={`${story.num_comments ?? 0} comments`} className="inline-flex min-h-11 items-center gap-1.5 rounded-sm hover:text-hn">
+            <VoteButton storyId={story.objectID} points={story.points} signedIn={signedIn} />
+            <Link href={`/stories/${story.objectID}`} aria-label={`${comments} ${commentsLabel}`} className="inline-flex min-h-11 items-center gap-1.5 rounded-sm hover:text-hn">
               <MessageCircleIcon aria-hidden="true" className="size-3.5" />
-              <span className="tabular-nums">{story.num_comments ?? 0}</span><span aria-hidden="true">comments</span>
+              <span className="tabular-nums">{comments}</span><span aria-hidden="true">{commentsLabel}</span>
             </Link>
             <span className="max-w-full truncate">{story.author}</span>
-            <time dateTime={story.created_at} suppressHydrationWarning>{formatRelativeTime(story.created_at)}</time>
+            <time dateTime={story.created_at} title={formatExactTime(story.created_at)} suppressHydrationWarning>{formatRelativeTime(story.created_at)}</time>
           </div>
         </div>
         {onToggleSave && (

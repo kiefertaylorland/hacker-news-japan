@@ -25,15 +25,15 @@ export function CommentReactions({ commentId, ...initial }: Reactions & { commen
     <span className="inline-flex items-center gap-2">
       <button type="button" aria-label={reactions.upvoted ? "Upvoted comment" : "Upvote comment"} aria-pressed={reactions.upvoted}
         disabled={pending || reactions.upvoted}
-        className={cn("rounded focus-visible:ring-2 focus-visible:ring-hn", reactions.upvoted ? "text-hn" : "text-slate-400 hover:text-hn")}
+        className={cn("inline-flex min-h-6 min-w-6 items-center justify-center rounded focus-visible:ring-2 focus-visible:ring-hn", reactions.upvoted ? "text-hn" : "text-slate-400 hover:text-hn")}
         onClick={() => save(() => upvoteComment(commentId), { upvoted: true })}>
         <ChevronUpIcon className="h-3.5 w-3.5" />
       </button>
-      <button type="button" aria-pressed={reactions.favorited} disabled={pending} className="hover:text-hn hover:underline"
+      <button type="button" aria-pressed={reactions.favorited} disabled={pending} className="inline-flex min-h-6 items-center px-1 hover:text-hn hover:underline"
         onClick={() => save(() => setCommentFavorite(commentId, !reactions.favorited), { favorited: !reactions.favorited })}>
         {reactions.favorited ? "un-favorite" : "favorite"}
       </button>
-      {error && <span role="alert" className="text-red-400">{error}</span>}
+      {error && <span role="alert" className="text-red-300">{error}</span>}
     </span>
   );
 }

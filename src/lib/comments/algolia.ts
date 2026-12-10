@@ -9,11 +9,19 @@ export interface Discussion {
   id: number;
   type: string;
   title: string;
+  url?: string | null;
+  author?: string | null;
+  points?: number | null;
+  created_at?: string;
   children: HNComment[];
 }
 
+export function isValidStoryId(id: string): boolean {
+  return /^[1-9]\d*$/.test(id);
+}
+
 export function validateStoryId(id: string): void {
-  if (!/^[1-9]\d*$/.test(id)) throw new Error("Invalid story id");
+  if (!isValidStoryId(id)) throw new Error("Invalid story id");
 }
 
 export async function getDiscussion(id: string): Promise<Discussion | null> {

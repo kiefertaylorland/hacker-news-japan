@@ -12,10 +12,11 @@ export function DashboardHeader({ actions }: { actions: ReactNode }) {
         </div>
       }
       title={
-        <div className="flex items-baseline gap-3 sm:gap-4">
-          <h1 className="font-serif text-4xl font-semibold leading-none tracking-[-0.06em] text-white sm:text-5xl">日本</h1>
-          <span className="text-lg font-light uppercase tracking-[0.18em] text-slate-400 sm:text-xl">Japan</span>
-        </div>
+        <h1 className="flex items-baseline gap-3 sm:gap-4">
+          <span className="sr-only">Hacker News Japan</span>
+          <span aria-hidden="true" lang="ja" className="whitespace-nowrap text-4xl font-semibold leading-none tracking-[-0.06em] text-white sm:text-5xl">日本</span>
+          <span aria-hidden="true" className="font-sans text-lg font-light uppercase tracking-[0.18em] text-slate-400 [text-shadow:none] sm:text-xl">Japan</span>
+        </h1>
       }
       description="Browse, search, and filter Hacker News stories about Japan."
       actions={actions}

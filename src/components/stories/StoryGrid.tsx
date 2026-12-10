@@ -20,6 +20,7 @@ interface StoryGridProps {
   onToggleSave?: (story: HNStory) => void;
   emptyTitle?: string;
   emptyDescription?: string;
+  signedIn?: boolean;
 }
 
 export const StoryGrid = memo(function StoryGrid({
@@ -33,6 +34,7 @@ export const StoryGrid = memo(function StoryGrid({
   onToggleSave,
   emptyTitle = "No stories found",
   emptyDescription = "Try adjusting your filters or search.",
+  signedIn,
 }: StoryGridProps) {
   // Show a full page of skeletons only when there is nothing to keep on screen.
   if (isLoading && !stories?.length) {
@@ -74,6 +76,7 @@ export const StoryGrid = memo(function StoryGrid({
           saveError={saveErrors?.[story.objectID]}
           onRetrySave={onRetrySave}
           onToggleSave={onToggleSave}
+          signedIn={signedIn}
         />
       ))}
     </div>

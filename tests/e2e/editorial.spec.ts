@@ -123,3 +123,24 @@ test.describe("touch and responsive accessibility", () => {
     await expect(page.getByRole("main")).toBeFocused();
   });
 });
+
+// The Materia bevel is a box-shadow, which used to replace the shadcn focus ring; every control needs a visible outline.
+test("keyboard focus is visible on Materia-styled controls", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator("article.story-row").first()).toBeVisible();
+  // In tab order: the masthead SFX toggle, then the filter and sort controls.
+  const targets = [
+    page.getByRole("button", { name: /^SFX/ }),
+    page.getByRole("radio", { name: "All Stories", exact: true }),
+    page.getByRole("combobox", { name: "Date range" }),
+    page.getByRole("radio", { name: "Newest", exact: true }),
+  ];
+  await expect(targets[0]).toBeVisible();
+  for (const target of targets) {
+    for (let i = 0; i < 60 && !(await target.evaluate((node) => node === document.activeElement)); i++) await page.keyboard.press("Tab");
+    await expect(target).toBeFocused();
+    const outline = await target.evaluate((node) => { const style = getComputedStyle(node); return { style: style.outlineStyle, width: style.outlineWidth }; });
+    expect(outline).toEqual({ style: "solid", width: "2px" });
+  }
+});
+

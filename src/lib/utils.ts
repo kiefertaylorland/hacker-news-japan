@@ -14,3 +14,10 @@ export function formatRelativeTime(dateString: string): string {
     return "unknown";
   }
 }
+
+/** Exact UTC timestamp for a relative time's tooltip; UTC keeps server and client output identical. */
+export function formatExactTime(dateString: string): string {
+  const date = new Date(dateString);
+  if (Number.isNaN(date.getTime())) return "";
+  return date.toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short", timeZone: "UTC" }) + " UTC";
+}

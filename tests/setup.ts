@@ -71,5 +71,7 @@ vi.stubEnv("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY", "sb_publishable_test");
 // Isolate unrelated component tests from HTTP reads and vote writes.
 vi.mock("@/lib/votes/client", () => ({
   loadVote: vi.fn(async () => ({ count: 0, voted: false })),
+  voteLoadFailed: () => false,
+  subscribeVoteLoadStatus: () => () => {},
 }));
 vi.mock("@/lib/votes/actions", () => ({ upvote: vi.fn(async () => ({})) }));

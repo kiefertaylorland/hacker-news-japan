@@ -27,7 +27,7 @@ describe("saved page", () => {
     render(SavedPage().props.fallback);
     expect(screen.getByRole("main")).toBeInTheDocument();
     await renderServerPage(SavedPage());
-    expect(screen.getByText("Sign in to see saved stories")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: "Sign in to see saved stories" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Sign in with GitHub" })).toBeInTheDocument();
     expect(metadata.title).toContain("Saved");
     expect(createClient).not.toHaveBeenCalled();

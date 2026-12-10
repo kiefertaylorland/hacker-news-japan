@@ -59,9 +59,9 @@
   --animate-slide-up: slideUp 0.4s ease-out;
 
   --font-mono:
-    'Geist Mono Variable', Noto Sans JP, ui-monospace, SFMono-Regular, Menlo, monospace;
+    'Geist Mono Variable', var(--font-noto-sans-jp), ui-monospace, SFMono-Regular, Menlo, monospace;
   --font-sans:
-    'Geist Variable', Noto Sans JP, ui-sans-serif, system-ui, sans-serif,
+    'Geist Variable', var(--font-noto-sans-jp), ui-sans-serif, system-ui, sans-serif,
     'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
 
   @keyframes fadeIn {
@@ -247,6 +247,12 @@
     outline-offset: 4px;
   }
   button, a, input, textarea { touch-action: manipulation; }
+  /* Japanese text: Noto Sans JP glyphs, no line breaks before small kana or inside phrases. */
+  :lang(ja) {
+    font-family: var(--font-noto-sans-jp), var(--font-sans);
+    line-break: strict;
+    word-break: auto-phrase;
+  }
   ::selection { background: hsl(var(--primary) / .3); color: white; }
 }
 .site-masthead { border-bottom: 1px solid hsl(var(--border)); background: hsl(var(--card)); }
@@ -258,7 +264,7 @@
 .editorial-panel { border: 1px solid hsl(var(--border)); border-radius: var(--radius); background: hsl(var(--card)); }
 .story-list { display: flex; flex-direction: column; border-block: 1px solid hsl(var(--border)); }
 .story-list > * + * { border-top: 1px solid hsl(var(--border)); }
-.story-row { padding: 1rem .5rem; min-height: 128px; }
+.story-row { padding: 1rem .5rem; }
 .story-row h3 { text-wrap: pretty; }
 .story-motion:focus-within { background-color: hsl(var(--accent)); }
 @media (hover: hover) and (pointer: fine) {
@@ -267,12 +273,15 @@
 .reading-surface { max-width: 48rem; line-height: 1.75; overflow-wrap: anywhere; }
 .reading-surface p, .reading-surface li { overflow-wrap: anywhere; }
 /* Keep replies separate from their parent without exhausting narrow screens.
-   Deeper replies retain their nested list semantics after indentation stops. */
+   Past the third level the indent shrinks but the thread line stays, so depth remains visible. */
 .comment-thread .comment-thread:not(:empty) { margin-top: 1.25rem; }
 .comment-thread .comment-thread .comment-thread .comment-thread > li {
-  border-left: 0;
-  padding-left: 0;
+  padding-left: 0.5rem;
 }
+.comment-toggle > summary { list-style: none; }
+.comment-toggle > summary::-webkit-details-marker { display: none; }
+.comment-toggle > summary::before { content: "[–] " / ""; font-family: var(--font-mono); }
+.comment-toggle:not([open]) > summary::before { content: "[+] " / ""; }
 @media (prefers-reduced-motion: no-preference) {
   .nav-link, .story-row { transition: background-color var(--motion-normal) var(--motion-ease), color var(--motion-fast) var(--motion-ease); }
 }

@@ -1,13 +1,13 @@
 import { render, screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import DiscussionPage from "@/app/stories/[id]/page";
+import DiscussionPage, { generateMetadata } from "@/app/stories/[id]/page";
 import { getDiscussion } from "@/lib/comments/algolia";
 import { listComments } from "@/lib/comments/queries";
 import { listCommentReactions } from "@/lib/comments/reactions";
 import { getCurrentUser } from "@/lib/auth/user";
 import { authUser, sampleStory } from "../fixtures/stories";
 import { renderServerPage } from "../helpers/renderServerPage";
-vi.mock("@/lib/comments/algolia", () => ({ getDiscussion: vi.fn() }));
+vi.mock("@/lib/comments/algolia", async (importOriginal) => ({ ...await importOriginal<typeof import("@/lib/comments/algolia")>(), getDiscussion: vi.fn() }));
 vi.mock("@/lib/comments/queries", () => ({ listComments: vi.fn() }));
 vi.mock("@/lib/comments/reactions", () => ({ listCommentReactions: vi.fn() }));
 vi.mock("@/lib/comments/reaction-actions", () => ({ upvoteComment: vi.fn(), setCommentFavorite: vi.fn() }));
@@ -68,5 +68,46 @@ describe("discussion page", () => {
   it("offers retry guidance when comment reactions fail to load", async () => {
     vi.mocked(listCommentReactions).mockRejectedValue(new Error("offline")); await renderServerPage(page()); expect(screen.getByRole("alert")).toHaveTextContent("Could not load discussion. Please try again.");
     expect(screen.getByRole("link", { name: "Retry" })).toHaveAttribute("href", "/stories/123");
+  });
+  it("returns not found for a malformed story id without calling Algolia", async () => {
+    await expect(renderServerPage(DiscussionPage({ params: Promise.resolve({ id: "abc" }) }))).rejects.toThrow("NOT_FOUND");
+    expect(getDiscussion).not.toHaveBeenCalled();
+  });
+  it("names the tab after the story", async () => {
+    await expect(generateMetadata({ params: Promise.resolve({ id: "123" }) })).resolves.toEqual({ title: "Japan discussion · Hacker News Japan" });
+    await expect(generateMetadata({ params: Promise.resolve({ id: "abc" }) })).resolves.toEqual({ title: "Discussion · Hacker News Japan" });
+    vi.mocked(getDiscussion).mockRejectedValueOnce(new Error("offline"));
+    await expect(generateMetadata({ params: Promise.resolve({ id: "123" }) })).resolves.toEqual({ title: "Discussion · Hacker News Japan" });
+  });
+  it("shows the article link, points, author and time under a readable title", async () => {
+    vi.mocked(getDiscussion).mockResolvedValue({ id: 123, type: "story", title: "Japan discussion", url: "https://www.example.com/a", author: "pg", points: 1, created_at: "2024-03-05T06:07:00.000Z", children: [] });
+    await renderServerPage(page());
+    expect(screen.getByRole("heading", { level: 1, name: "Japan discussion" })).toHaveClass("story-title");
+    const header = screen.getByRole("heading", { level: 1 }).closest("header")!;
+    expect(header).toHaveTextContent(/1 point by pg · .+ ago · Read the article \(example\.com\)/);
+    expect(within(header).getByRole("link", { name: "Read the article (example.com)" })).toHaveAttribute("href", "https://www.example.com/a");
+    expect(header.querySelector("time")).toHaveAttribute("title", "Mar 5, 2024, 6:07 AM UTC");
+  });
+  it("pluralises story points and omits missing metadata", async () => {
+    vi.mocked(getDiscussion).mockResolvedValue({ id: 123, type: "story", title: "Japan discussion", url: "javascript:alert(1)", points: 7, children: [] });
+    await renderServerPage(page());
+    const header = screen.getByRole("heading", { level: 1 }).closest("header")!;
+    expect(header).toHaveTextContent("7 points");
+    expect(header).not.toHaveTextContent(" by ");
+    expect(header.querySelector("time")).toBeNull();
+    expect(within(header).queryByRole("link", { name: /Read the article/ })).not.toBeInTheDocument();
+  });
+  it("lets readers collapse each HN comment thread", async () => {
+    const reply = { id: 2, author: "Reply author", text: "Reply", created_at: sampleStory.created_at, children: [] };
+    vi.mocked(getDiscussion).mockResolvedValue({ id: 123, type: "story", title: "Japan", children: [{ id: 1, author: "HN author", text: "Parent", created_at: sampleStory.created_at, children: [reply] }] });
+    await renderServerPage(page());
+    const parent = document.getElementById("comment-1")!.querySelector("details")!;
+    expect(parent).toHaveAttribute("open");
+    expect(parent.querySelector("summary")).toHaveTextContent(/^HN author · .+ ago$/);
+    expect(parent).toContainElement(screen.getByText("Reply"));
+  });
+  it("links back to search when the discussion cannot load", async () => {
+    vi.mocked(getDiscussion).mockRejectedValue(new Error("offline")); await renderServerPage(page());
+    expect(screen.getByRole("link", { name: "Back to search" })).toHaveAttribute("href", "/");
   });
 });

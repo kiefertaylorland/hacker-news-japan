@@ -5,7 +5,7 @@ import {
   SORT_BY_OPTIONS,
   STORY_TYPE_OPTIONS,
 } from "@/lib/constants";
-import { cn, formatRelativeTime } from "@/lib/utils";
+import { cn, formatExactTime, formatRelativeTime } from "@/lib/utils";
 
 describe("constants", () => {
   it("exposes the option lists and default search params", () => {
@@ -36,5 +36,10 @@ describe("utils", () => {
   it("formats relative times and tolerates bad input", () => {
     expect(formatRelativeTime("2020-01-01T00:00:00.000Z")).not.toBe("unknown");
     expect(formatRelativeTime("not-a-date")).toBe("unknown");
+  });
+
+  it("formats exact times in UTC and leaves bad input blank", () => {
+    expect(formatExactTime("2024-12-31T23:30:00.000Z")).toBe("Dec 31, 2024, 11:30 PM UTC");
+    expect(formatExactTime("not-a-date")).toBe("");
   });
 });

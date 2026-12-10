@@ -59,13 +59,14 @@ describe("Dashboard", () => {
     render(createElement(Dashboard, { initialResults: sampleResults }));
 
     expect(useSearchMock).toHaveBeenCalledWith(sampleResults, undefined);
-    expect(screen.getByRole("heading", { name: "日本" })).toBeInTheDocument();
-    expect(screen.getByText("Request failed")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: "Hacker News Japan" })).toBeInTheDocument();
     expect(screen.getByDisplayValue("tokyo")).toBeInTheDocument();
     expect(screen.getByText("Building in Japan")).toBeInTheDocument();
     expect(screen.getByRole("main")).toBeInTheDocument();
-    expect(screen.getByRole("alert")).toHaveTextContent("Request failed");
-    expect(screen.getByRole("alert")).toHaveTextContent("Could not refresh stories. Previous results are still shown below.");
+    // The raw fetch error (e.g. "Failed to fetch") is not shown to visitors.
+    expect(screen.queryByText("Request failed")).not.toBeInTheDocument();
+    expect(screen.getByRole("alert")).toHaveTextContent("Couldn't reach Hacker News search. Check your connection and try again.");
+    expect(screen.getByRole("alert")).toHaveTextContent("Previous results are still shown below.");
     expect(screen.getAllByRole("status")[0]).toHaveTextContent("Previous results");
   });
 
@@ -126,6 +127,15 @@ describe("Dashboard", () => {
     else expect(state.setPage).toHaveBeenCalledWith(1);
   });
 
+  it("moves keyboard focus to the start of the results after a page change", async () => {
+    const state = mockSearchState({ results: { ...sampleResults, nbPages: 2, page: 0 } });
+    useSearchMock.mockReturnValue(state);
+    render(<Dashboard />);
+    await userEvent.setup().click(screen.getByRole("button", { name: "Next" }));
+    expect(state.setPage).toHaveBeenCalledWith(1);
+    expect(screen.getByRole("heading", { level: 2, name: "Stories" })).toHaveFocus();
+  });
+
   it("announces loading while keeping previous results visible", () => {
     useSearchMock.mockReturnValue(mockSearchState({ results: sampleResults, isLoading: true }));
     render(createElement(Dashboard));
@@ -157,6 +167,7 @@ describe("Dashboard", () => {
     render(createElement(Dashboard));
     expect(screen.getByRole("button", { name: "Sign in with GitHub" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Save story" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /^Sign in to upvote, \d+ points?$/ })).toHaveAttribute("type", "submit");
   });
 
   it("retries an inline bookmark failure through the dedicated failed operation", async () => {
@@ -202,7 +213,8 @@ describe("Dashboard", () => {
 describe("DashboardSkeleton", () => {
   it("renders header, control, and grid placeholders", () => {
     const { container } = render(createElement(DashboardSkeleton));
-    expect(screen.getByRole("heading", { name: "日本" })).toBeInTheDocument();
+    const heading = screen.getByRole("heading", { level: 1, name: "Hacker News Japan" });
+    expect(heading.querySelector('[lang="ja"]')).toHaveTextContent("日本");
     expect(screen.getByText("Japan")).toBeInTheDocument();
     expect(screen.getByText(/Browse, search, and filter/)).toBeInTheDocument();
     expect(container.querySelectorAll(".rounded-xl").length).toBeGreaterThanOrEqual(10);

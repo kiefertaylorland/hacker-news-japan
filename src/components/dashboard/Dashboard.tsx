@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, use } from "react";
+import { Suspense, use, useRef } from "react";
 import { useSearch } from "@/hooks/useSearch";
 import { useOptimisticBookmarks } from "@/hooks/useOptimisticBookmarks";
 import { UserMenu } from "@/components/auth/UserMenu";
@@ -50,6 +50,7 @@ function BookmarkableGrid({ user, savedIds, stories, isLoading }: BookmarkableGr
       saveErrors={bookmarks.errors}
       onRetrySave={bookmarks.retryFailed}
       onToggleSave={user ? bookmarks.toggle : undefined}
+      signedIn={!!user}
     />
     </>
   );
@@ -82,6 +83,12 @@ export function Dashboard({
   } = search;
 
   const stories = results?.hits || null;
+  const resultsHeadingRef = useRef<HTMLHeadingElement>(null);
+  // Keyboard users land at the top of the new page instead of on the bottom pagination button.
+  const changePage = (nextPage: number) => {
+    setPage(nextPage);
+    resultsHeadingRef.current?.focus({ preventScroll: true });
+  };
 
   return (
     <PageShell activePage="/">
@@ -106,8 +113,9 @@ export function Dashboard({
       {/* Auth error (from a failed sign-in redirect) */}
       {authError && <ErrorAlert>Sign-in with GitHub didn&apos;t complete. Please try again.</ErrorAlert>}
 
-      {error && <ErrorAlert><p>{error}</p><p>Could not refresh stories. {results && "Previous results are still shown below."}</p><Button variant="outline" className="mt-3" onClick={retry}>Retry search</Button></ErrorAlert>}
+      {error && <ErrorAlert><p>Couldn&apos;t reach Hacker News search. Check your connection and try again.</p>{results && <p>Previous results are still shown below.</p>}<Button variant="outline" className="mt-3" onClick={retry}>Retry search</Button></ErrorAlert>}
 
+      <h2 ref={resultsHeadingRef} id="results-heading" tabIndex={-1} className="sr-only">Stories</h2>
       <div role="status" aria-live="polite" aria-atomic="true" className="min-h-6">
         {isLoading && <span className="sr-only">Loading stories</span>}
         {error ? <span>{results ? "Previous results" : "Stories unavailable"}</span> : <ResultsHeader query={query} results={results} isLoading={isLoading} sortBy={sortBy} />}
@@ -117,7 +125,7 @@ export function Dashboard({
           resolve. The boundary is skipped when ids are already known so the grid HTML is sent once. */}
       {!error || results ? <>
       {savedIds instanceof Promise ? (
-        <Suspense fallback={<><div className="min-h-6" /><StoryGrid stories={stories} isLoading={isLoading} /></>}>
+        <Suspense fallback={<StoryGrid stories={stories} isLoading={isLoading} />}>
           <BookmarkableGrid user={user} savedIds={savedIds} stories={stories} isLoading={isLoading} />
         </Suspense>
       ) : (
@@ -129,7 +137,7 @@ export function Dashboard({
       <Pagination
         results={results}
         currentPage={page}
-        onPageChange={setPage}
+        onPageChange={changePage}
         isLoading={isLoading || !!error}
       />
     </PageShell>
