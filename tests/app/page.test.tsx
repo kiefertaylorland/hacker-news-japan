@@ -40,8 +40,10 @@ vi.mock("next/script", () => ({
 }));
 
 // next/font is compiled by Next; the test only needs the class name it hands to <html>.
+// The font is created when the layout module loads, before any test (and before mocks are cleared).
+const fontOptions = vi.hoisted(() => [] as unknown[]);
 vi.mock("next/font/google", () => ({
-  Noto_Sans_JP: () => ({ variable: "font-noto-sans-jp-variable" }),
+  Noto_Sans_JP: (options: unknown) => { fontOptions.push(options); return { variable: "font-noto-sans-jp-variable" }; },
 }));
 
 vi.mock("@/lib/auth/user", () => ({
@@ -118,6 +120,8 @@ describe("app entry points", () => {
 
     expect(markup).toContain('lang="en"');
     expect(markup).toContain("dark scroll-smooth font-noto-sans-jp-variable");
+    // Variable weight, swap while loading, and no preload: CJK downloads only the slices a page uses.
+    expect(fontOptions).toEqual([{ weight: "variable", display: "swap", preload: false, variable: "--font-noto-sans-jp" }]);
     expect(markup).toContain("font-sans antialiased");
     expect(markup).toContain("Child content");
     expect(markup).toContain(

@@ -131,9 +131,14 @@ describe("Dashboard", () => {
     const state = mockSearchState({ results: { ...sampleResults, nbPages: 2, page: 0 } });
     useSearchMock.mockReturnValue(state);
     render(<Dashboard />);
+    const heading = screen.getByRole("heading", { level: 2, name: "Stories" });
+    expect(heading).toHaveAttribute("tabindex", "-1");
+    const focus = vi.spyOn(heading, "focus");
     await userEvent.setup().click(screen.getByRole("button", { name: "Next" }));
     expect(state.setPage).toHaveBeenCalledWith(1);
-    expect(screen.getByRole("heading", { level: 2, name: "Stories" })).toHaveFocus();
+    // The hook already scrolls to the top; focusing must not jump the page again.
+    expect(focus).toHaveBeenCalledWith({ preventScroll: true });
+    expect(heading).toHaveFocus();
   });
 
   it("announces loading while keeping previous results visible", () => {

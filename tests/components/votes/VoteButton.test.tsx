@@ -39,6 +39,12 @@ describe("vote button", () => {
     expect(button.closest("form")?.querySelector('input[name="next"]')).toHaveValue("/saved");
     expect(screen.queryByRole("button", { name: /^Upvote/ })).not.toBeInTheDocument(); expect(upvote).not.toHaveBeenCalled();
   });
+  it("returns signed-out visitors to the home page after sign-in by default", async () => {
+    vi.mocked(loadVote).mockResolvedValue({ count: 0, voted: false });
+    render(<VoteButton storyId="123" points={1} signedIn={false} />);
+    const button = await screen.findByRole("button", { name: "Sign in to upvote, 1 point" });
+    expect(button.closest("form")?.querySelector('input[name="next"]')).toHaveValue("/");
+  });
   it("ignores stale responses after unmount", async () => {
     let resolve!: (value: { count: number; voted: boolean }) => void; vi.mocked(loadVote).mockReturnValue(new Promise((r) => { resolve = r; })); const { unmount } = render(<VoteButton storyId="123" points={1} />); unmount(); await act(async () => { resolve({ count: 5, voted: true }); }); expect(screen.queryByRole("button")).not.toBeInTheDocument();
   });

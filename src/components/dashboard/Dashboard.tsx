@@ -41,7 +41,7 @@ function BookmarkableGrid({ user, savedIds, stories, isLoading }: BookmarkableGr
   const bookmarks = useOptimisticBookmarks(Array.isArray(savedIds) ? savedIds : use(savedIds));
   return (
     <>
-    <BookmarkStatus message={bookmarks.message} errors={bookmarks.errors} visibleIds={stories?.map((story) => story.objectID) ?? []} onRetry={bookmarks.retryFailed} />
+    <BookmarkStatus message={bookmarks.message} errors={bookmarks.errors} visibleIds={stories?.map((story) => story.objectID) ?? EMPTY_IDS} onRetry={bookmarks.retryFailed} />
     <StoryGrid
       stories={stories}
       isLoading={isLoading}
@@ -87,7 +87,8 @@ export function Dashboard({
   // Keyboard users land at the top of the new page instead of on the bottom pagination button.
   const changePage = (nextPage: number) => {
     setPage(nextPage);
-    resultsHeadingRef.current?.focus({ preventScroll: true });
+    // The heading is always rendered, so the ref is set whenever a page button can be clicked.
+    (resultsHeadingRef.current as HTMLHeadingElement).focus({ preventScroll: true });
   };
 
   return (

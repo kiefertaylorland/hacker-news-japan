@@ -35,7 +35,8 @@ export function loadVote(storyId: string): Promise<VoteState> {
 async function flush(batch: Map<string, Pending[]>) {
   try {
     const response = await fetch(`/api/votes?ids=${[...batch.keys()].map(encodeURIComponent).join(",")}`, { cache: "no-store" });
-    if (!response.ok) throw new Error("Could not load votes");
+    // Any failure lands in the catch below, which gives every waiting card the same error.
+    if (!response.ok) throw new Error();
     const votes: Record<string, VoteState> = await response.json();
     setLoadFailed(false);
     batch.forEach((pending, id) => pending.forEach((p) => p.resolve(votes[id])));

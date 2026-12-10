@@ -21,6 +21,7 @@ describe("StoryGrid", () => {
     render(createElement(StoryGrid, { stories: [sampleStory], isLoading: true }));
     const grid = screen.getByText("Building in Japan").closest("[aria-busy]");
     expect(grid).toHaveAttribute("aria-busy", "true");
+    expect(grid).toHaveClass("story-list", "border-hn/40");
     expect(screen.getByRole("article", { name: sampleStory.title })).toBeVisible();
     expect(screen.getByRole("link", { name: sampleStory.title })).toHaveAttribute("href", sampleStory.url);
 
@@ -41,6 +42,10 @@ describe("StoryGrid", () => {
 
   it("renders a card per story", () => {
     render(createElement(StoryGrid, { stories: [sampleStory], isLoading: false }));
+    const grid = screen.getByRole("article", { name: sampleStory.title }).parentElement;
+    expect(grid).toHaveAttribute("aria-busy", "false");
+    expect(grid).toHaveClass("story-list");
+    expect(grid).not.toHaveClass("border-hn/40");
     expect(screen.getByText("Building in Japan")).toBeInTheDocument();
   });
 

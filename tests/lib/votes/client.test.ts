@@ -13,8 +13,14 @@ describe("vote reads", () => {
     fetchMock.mockResolvedValue({ ok: true, json: async () => ({ "123": { count: 1, voted: false } }) });
     await loadVote("123"); await loadVote("123"); expect(fetchMock).toHaveBeenCalledTimes(2);
   });
+  it("starts with no failed read", async () => {
+    vi.resetModules();
+    const fresh = await import("@/lib/votes/client");
+    expect(fresh.voteLoadFailed()).toBe(false);
+  });
   it("reports HTTP errors to every waiting card", async () => {
-    fetchMock.mockResolvedValue({ ok: false });
+    // A 503 still carries a JSON body; the status, not the body, must decide.
+    fetchMock.mockResolvedValue({ ok: false, json: async () => ({ "123": { count: 9, voted: true }, "456": { count: 9, voted: true } }) });
     const results = await Promise.allSettled([loadVote("123"), loadVote("456")]);
     expect(results.map((r) => r.status === "rejected" && (r.reason as Error).message)).toEqual(["Could not load votes", "Could not load votes"]);
   });
