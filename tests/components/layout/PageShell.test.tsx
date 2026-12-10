@@ -39,23 +39,33 @@ describe("PageShell navigation", () => {
     expect(menu.tagName).toBe("DETAILS");
     const mount = menu.querySelector("[data-kl-controls]");
     expect(mount).toBeEmptyDOMElement();
+    // materia-controls.js matches on the bare attribute, as in its README.
+    expect(mount).toHaveAttribute("data-kl-controls", "");
     expect(within(menu).getByText("Settings")).toBeInTheDocument();
   });
 
   it("opens the controls on wide screens and keeps them in a disclosure on narrow ones", () => {
     const listeners: (() => void)[] = [];
-    const media = { matches: false, addEventListener: (_: string, l: () => void) => listeners.push(l), removeEventListener: vi.fn() };
+    const media = { matches: false, addEventListener: vi.fn((_: string, l: () => void) => listeners.push(l)), removeEventListener: vi.fn() };
     vi.spyOn(window, "matchMedia").mockReturnValue(media as unknown as MediaQueryList);
     const { unmount } = render(<PageShell>Page content</PageShell>);
     const menu = document.querySelector("details.kl-controls-menu") as HTMLDetailsElement;
     expect(window.matchMedia).toHaveBeenCalledWith("(min-width: 640px)");
     expect(menu.open).toBe(false);
+    expect(media.addEventListener).toHaveBeenCalledWith("change", listeners[0]);
     media.matches = true;
     listeners.forEach((listener) => listener());
     expect(menu.open).toBe(true);
     unmount();
     expect(media.removeEventListener).toHaveBeenCalledWith("change", listeners[0]);
     expect(document.querySelector("[data-kl-controls]")).toBeNull();
+  });
+
+  it("opens the controls straight away when the page loads on a wide screen", () => {
+    const media = { matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() };
+    vi.spyOn(window, "matchMedia").mockReturnValue(media as unknown as MediaQueryList);
+    render(<PageShell>Page content</PageShell>);
+    expect((document.querySelector("details.kl-controls-menu") as HTMLDetailsElement).open).toBe(true);
   });
 
   it("marks the Japanese logo text as Japanese and keeps it on one line", () => {

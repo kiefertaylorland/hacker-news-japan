@@ -95,11 +95,15 @@ describe("StoryCard", () => {
     rerender(createElement(StoryCard, { story: sampleStory, onToggleSave }));
     const saveButton = screen.getByRole("button", { name: "Save story" });
     expect(saveButton).toHaveAttribute("aria-pressed", "false");
+    expect(saveButton).toHaveClass("bookmark-motion", "size-11", "shrink-0", "hover:bg-accent", "text-muted-foreground", "hover:text-foreground");
+    expect(saveButton).not.toHaveClass("text-hn");
     await user.click(saveButton);
     expect(onToggleSave).toHaveBeenCalledWith(sampleStory);
 
     rerender(createElement(StoryCard, { story: sampleStory, onToggleSave, isSaved: true }));
     expect(screen.getByRole("button", { name: "Remove bookmark" })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("button", { name: "Remove bookmark" })).toHaveClass("bookmark-motion", "text-hn", "hover:text-hn");
+    expect(screen.getByRole("button", { name: "Remove bookmark" })).not.toHaveClass("text-muted-foreground");
   });
 
 

@@ -15,7 +15,7 @@ export function BookmarkStatus({ message, errors, visibleIds, onRetry }: Props) 
   useEffect(() => {
     const failedId = Object.keys(errors).find((id) => !previousErrors.current[id]);
     previousErrors.current = errors;
-    if (failedId && (document.activeElement === document.body || document.activeElement?.id === "saved-heading")) {
+    if (failedId && (document.activeElement === document.body || document.activeElement === document.getElementById("saved-heading"))) {
       document.getElementById(`bookmark-${failedId}`)?.focus();
     }
   }, [errors]);

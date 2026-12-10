@@ -21,6 +21,11 @@ describe("BookmarkStatus", () => {
     rerender(view({ "123": "unchanged" }));
     expect(screen.getByRole("textbox")).toHaveFocus();
   });
+  it("leaves focus alone when the failed story's bookmark button is not on the page", () => {
+    const { rerender } = render(<BookmarkStatus message="" errors={{}} visibleIds={["123"]} onRetry={vi.fn()} />);
+    expect(() => rerender(<BookmarkStatus message="" errors={{ "123": "failed" }} visibleIds={["123"]} onRetry={vi.fn()} />)).not.toThrow();
+    expect(document.body).toHaveFocus();
+  });
   it("offers an accessible retry for a failed story that is no longer in the current results", async () => {
     const retry = vi.fn();
     const { rerender } = render(<BookmarkStatus message="" errors={{}} visibleIds={[]} onRetry={retry} />);

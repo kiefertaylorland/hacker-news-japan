@@ -1,7 +1,9 @@
 import { act, render, screen } from "@testing-library/react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { VoteButton } from "@/components/votes/VoteButton";
 import { VoteStatus } from "@/components/votes/VoteStatus";
+import { loadVote } from "@/lib/votes/client";
 vi.unmock("@/lib/votes/client");
 vi.mock("@/app/auth/actions", () => import("../../helpers/mockNext").then((m) => m.authActionsMock()));
 
@@ -34,5 +36,13 @@ describe("vote status", () => {
     expect(screen.queryByRole("status")).not.toBeInTheDocument();
     expect(container.querySelector('[aria-live="polite"]')).toBeEmptyDOMElement();
     expect(screen.getByRole("button", { name: "Upvote, 6 points" })).toBeEnabled();
+  });
+
+  it("never renders the notice in server HTML, even after a failure in this process", async () => {
+    fetchMock.mockResolvedValue({ ok: false });
+    await loadVote("9").catch(() => {});
+    render(<VoteStatus />);
+    expect(screen.getByRole("status")).toHaveTextContent("Upvotes are unavailable");
+    expect(renderToStaticMarkup(<VoteStatus />)).toBe('<p aria-live="polite" class="text-sm text-muted-foreground empty:sr-only"></p>');
   });
 });
