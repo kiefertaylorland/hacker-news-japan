@@ -25,10 +25,8 @@ export function MateriaControls() {
     const sync = () => { menu.open = wide.matches; };
     sync();
     wide.addEventListener("change", sync);
-    return () => {
-      wide.removeEventListener("change", sync);
-      mount.remove();
-    };
+    // Unmounting removes the panel, and the mount with it.
+    return () => wide.removeEventListener("change", sync);
   }, []);
 
   return (
