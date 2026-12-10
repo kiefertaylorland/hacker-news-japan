@@ -31,7 +31,7 @@ describe("profile page", () => {
     vi.mocked(getCurrentUser).mockResolvedValue(null);
     render(page().props.fallback); expect(screen.getByRole("status")).toHaveTextContent("Loading profile");
     await renderServerPage(page());
-    expect(screen.getByText("Sign in to see your profile")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: "Sign in to see your profile" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Sign in with GitHub" })).toBeInTheDocument();
     expect(getAccountCreatedAt).not.toHaveBeenCalled();
     expect(metadata.title).toContain("Profile");
@@ -64,7 +64,7 @@ describe("profile page", () => {
     const item = within(screen.getByRole("region", { name: "Reading activity" })).getByRole("article");
     expect(within(item).getByRole("link", { name: "Upvoted story" })).toHaveAttribute("href", "https://www.example.com/post");
     expect(item).toHaveTextContent("example.com");
-    expect(within(item).getByRole("button", { name: "Upvote" })).toHaveTextContent("42");
+    expect(within(item).getByRole("button", { name: "Upvote, 42 points" })).toHaveTextContent("42");
     expect(item).toHaveTextContent("alice");
     expect(item.closest("[aria-busy]")).toHaveAttribute("aria-busy", "false");
     expect(within(item).getByRole("link", { name: "3 comments" })).toHaveAttribute("href", "/stories/11");
@@ -77,7 +77,7 @@ describe("profile page", () => {
     const item = within(screen.getByRole("region", { name: "Reading activity" })).getByRole("article");
     expect(within(item).getByRole("link", { name: "Favorite story" })).toHaveAttribute("href", "https://news.ycombinator.com/item?id=12");
     expect(item).not.toHaveTextContent("(");
-    expect(within(item).getByRole("button", { name: "Upvote" })).toHaveTextContent("0");
+    expect(within(item).getByRole("button", { name: "Upvote, 0 points" })).toHaveTextContent("0");
     expect(item).toHaveTextContent("alice");
     expect(item.closest("[aria-busy]")).toHaveAttribute("aria-busy", "false");
     expect(within(item).getByRole("link", { name: "0 comments" })).toBeInTheDocument();

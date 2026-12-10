@@ -39,6 +39,11 @@ vi.mock("next/script", () => ({
     createElement("script", { src, type, "data-strategy": strategy }),
 }));
 
+// next/font is compiled by Next; the test only needs the class name it hands to <html>.
+vi.mock("next/font/google", () => ({
+  Noto_Sans_JP: () => ({ variable: "font-noto-sans-jp-variable" }),
+}));
+
 vi.mock("@/lib/auth/user", () => ({
   getCurrentUser: vi.fn(async () => ({ id: "user-1", name: "octocat", avatarUrl: null })),
 }));
@@ -112,7 +117,7 @@ describe("app entry points", () => {
     );
 
     expect(markup).toContain('lang="en"');
-    expect(markup).toContain("dark scroll-smooth");
+    expect(markup).toContain("dark scroll-smooth font-noto-sans-jp-variable");
     expect(markup).toContain("font-sans antialiased");
     expect(markup).toContain("Child content");
     expect(markup).toContain(

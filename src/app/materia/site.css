@@ -52,6 +52,11 @@
 [data-theme="materia"] h2 {
   text-shadow: 2px 2px 0 #000000;
 }
+/* Story titles can be long sentences, so the discussion page keeps them in the readable sans. */
+[data-theme="materia"] h1.story-title {
+  font-family: var(--font-sans);
+  letter-spacing: normal;
+}
 [data-theme="materia"] .page-eyebrow {
   color: var(--color-hn);
   text-shadow: 1.5px 1.5px 0 #000000;
@@ -148,6 +153,11 @@
   outline: 2px solid var(--color-hn);
   outline-offset: 2px;
 }
+/* The bevel box-shadow above replaces shadcn's box-shadow focus ring, so keyboard focus needs an outline. */
+[data-theme="materia"] :is([data-variant], button[role="combobox"], .filter-motion, .kl-materia-toggle, .kl-materia-select, .kl-controls-menu > summary):focus-visible {
+  outline: 2px solid var(--color-hn);
+  outline-offset: 3px;
+}
 [data-theme="materia"] .filter-motion[data-state="on"] {
   border-color: var(--kl-materia-bevel-light);
   background: var(--kl-materia-window);
@@ -170,6 +180,84 @@
   .kl-materia-toggle,
   .kl-materia-select {
     min-height: 44px;
+  }
+}
+
+/* Settings disclosure (MateriaControls.tsx): inline on wide screens, a compact drop-down on narrow ones. */
+.kl-controls-menu {
+  position: relative;
+}
+.kl-controls-menu > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 2px 10px;
+  font-size: 0.8125rem;
+  text-transform: uppercase;
+  border-radius: var(--kl-materia-radius, 4px);
+  cursor: pointer;
+  list-style: none;
+}
+.kl-controls-menu > summary::-webkit-details-marker {
+  display: none;
+}
+[data-theme="materia"] .kl-controls-menu > summary {
+  font-family: var(--kl-font-pixel);
+  letter-spacing: 0.04em;
+  background: var(--kl-materia-window);
+  border: 2px solid var(--kl-materia-bevel-light);
+  box-shadow: var(--kl-materia-frame-sm);
+  text-shadow: var(--kl-materia-shadow-text);
+}
+[data-theme="materia"] .kl-controls-menu[open] > summary {
+  color: var(--color-hn);
+}
+@media (max-width: 639.98px) {
+  .kl-controls-menu__panel {
+    position: absolute;
+    left: 0;
+    top: calc(100% + 0.5rem);
+    z-index: 20;
+    width: min(18rem, calc(100vw - 3rem));
+    padding: 0.75rem;
+  }
+  [data-theme="materia"] .kl-controls-menu__panel {
+    background: var(--kl-materia-window);
+    border: 2px solid var(--kl-materia-bevel-light);
+    border-radius: var(--kl-materia-radius);
+    box-shadow: var(--kl-materia-frame);
+  }
+  /* Narrow screens: tighter nav links so Search, Saved and Profile share one row. */
+  [data-theme="materia"] .site-masthead {
+    padding-inline: 0.5rem;
+  }
+  [data-theme="materia"] .nav-link {
+    padding-left: 1.625rem;
+    padding-right: 0.375rem;
+    font-size: 0.8125rem;
+  }
+  [data-theme="materia"] .nav-link::before {
+    width: 22px;
+    height: 14px;
+    margin-top: -7px;
+  }
+  /* Site links scroll sideways in one row instead of stacking three rows above the page. */
+  [data-theme="materia"] .kl-project-nav {
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+  [data-theme="materia"] .kl-project-nav ul {
+    flex-wrap: nowrap;
+  }
+  [data-theme="materia"] .kl-project-nav li {
+    flex: none;
+  }
+}
+@media (min-width: 640px) {
+  .kl-controls-menu > summary {
+    display: none;
   }
 }
 

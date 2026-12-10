@@ -19,8 +19,9 @@ export function BookmarkStatus({ message, errors, visibleIds, onRetry }: Props) 
       document.getElementById(`bookmark-${failedId}`)?.focus();
     }
   }, [errors]);
-  return <div>
-    <p role="status" aria-live="polite" aria-atomic="true" className="min-h-6 text-sm text-muted-foreground">{message}</p>
+  // `contents` and `empty:sr-only` keep the live region mounted without reserving an empty row above the list.
+  return <div className="contents">
+    <p role="status" aria-live="polite" aria-atomic="true" className="text-sm text-muted-foreground empty:sr-only">{message}</p>
     {Object.entries(errors).filter(([id]) => !visibleIds.includes(id)).map(([id, error]) =>
       <div key={id} role="alert" className="editorial-panel mt-2 flex flex-wrap items-center gap-3 p-3 text-sm text-red-300">
         <p>{error}</p><Button id={`bookmark-${id}`} variant="outline" onClick={() => onRetry(id)}>Retry bookmark</Button>

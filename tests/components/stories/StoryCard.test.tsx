@@ -4,6 +4,7 @@ import { createElement } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { StoryCard } from "@/components/stories/StoryCard";
 import { makeStory, sampleStory } from "../../fixtures/stories";
+vi.mock("@/app/auth/actions", () => import("../../helpers/mockNext").then((m) => m.authActionsMock()));
 
 describe("StoryCard", () => {
   it("renders story cards for each badge and URL branch", () => {
@@ -26,16 +27,38 @@ describe("StoryCard", () => {
     expect(screen.getByRole("link", { name: /story/i })).toHaveAttribute("href", "https://news.ycombinator.com/item?id=345");
 
     rerender(createElement(StoryCard, { story: defaultStory }));
-    expect(screen.getByText("Story")).toBeInTheDocument();
+    // Ordinary stories are the default and carry no badge.
+    expect(screen.queryByText("Story")).not.toBeInTheDocument();
+    expect(document.querySelector('[data-slot="badge"]')).toBeNull();
     expect(screen.queryByText("example.com")).not.toBeInTheDocument();
     expect(screen.getAllByText("0")).toHaveLength(2);
   });
 
-  it.each([12, 0, null])("labels the discussion link with %s comments", (count) => {
+  it.each([[12, "12 comments"], [0, "0 comments"], [null, "0 comments"], [1, "1 comment"]] as const)("labels the discussion link with %s comments", (count, label) => {
     render(createElement(StoryCard, { story: makeStory({ objectID: "123", num_comments: count }) }));
-    const link = screen.getByRole("link", { name: `${count ?? 0} comments` });
+    const link = screen.getByRole("link", { name: label });
     expect(link).toHaveAttribute("href", "/stories/123");
-    expect(link).toHaveTextContent(String(count ?? 0));
+    expect(link).toHaveTextContent(label.replace(" ", "")); // count and word sit in separate spans
+  });
+
+  it("keeps the domain on the metadata line with the vote, comments, author and time", () => {
+    render(createElement(StoryCard, { story: makeStory({ url: "https://www.example.com/post" }) }));
+    const meta = screen.getByText("example.com").parentElement!;
+    expect(meta).toContainElement(screen.getByRole("link", { name: /comments?$/ }));
+    expect(meta).toContainElement(screen.getByRole("button", { name: /^Upvote, \d+ points?$/ }));
+    expect(meta.querySelector("time")).not.toBeNull();
+  });
+
+  it("gives relative times an exact UTC date", () => {
+    render(createElement(StoryCard, { story: makeStory({ created_at: "2024-03-05T06:07:00.000Z" }) }));
+    const time = document.querySelector("time")!;
+    expect(time).toHaveAttribute("dateTime", "2024-03-05T06:07:00.000Z");
+    expect(time).toHaveAttribute("title", "Mar 5, 2024, 6:07 AM UTC");
+  });
+
+  it("shows signed-out visitors a sign-in prompt in place of the vote", () => {
+    render(createElement(StoryCard, { story: makeStory({ points: 1 }), signedIn: false }));
+    expect(screen.getByRole("button", { name: "Sign in to upvote, 1 point" })).toHaveAttribute("type", "submit");
   });
 
   it("keeps badge and accent precedence consistent for overlapping tags", () => {
@@ -49,9 +72,8 @@ describe("StoryCard", () => {
     ["ask_hn", "Ask HN", "border-blue-500/30"],
     ["show_hn", "Show HN", "border-emerald-500/30"],
     ["job", "Job", "border-slate-500/30"],
-    ["story", "Story", "border-amber-500/30"],
   ] as const)("labels the %s category consistently", (tag, label, badgeClass) => {
-    render(createElement(StoryCard, { story: makeStory({ _tags: tag === "story" ? [] : [tag] }) }));
+    render(createElement(StoryCard, { story: makeStory({ _tags: [tag] }) }));
     const badge = screen.getByText(label);
     expect(badge).toHaveClass("shrink-0", "rounded-full", "px-2", "py-0.5", badgeClass);
 

@@ -9,9 +9,9 @@ test("profile shows the user, creation time, and upvoted and favorite submission
   // Not the first card: upvotes.spec.ts votes on that one in parallel and asserts its exact count.
   const card = page.locator("article.group").nth(2);
   const title = (await card.getByRole("link").first().textContent())!.trim();
-  await expect(card.getByRole("button", { name: "Upvote", exact: true })).toBeEnabled();
-  await card.getByRole("button", { name: "Upvote", exact: true }).click();
-  await expect(card.getByRole("button", { name: "Upvoted", exact: true })).toBeVisible();
+  await expect(card.getByRole("button", { name: /^Upvote, \d+ points?$/ })).toBeEnabled();
+  await card.getByRole("button", { name: /^Upvote, \d+ points?$/ }).click();
+  await expect(card.getByRole("button", { name: /^Upvoted, \d+ points?$/ })).toBeVisible();
   const saved = page.waitForResponse((response) =>
     response.request().method() === "POST" && Boolean(response.request().headers()["next-action"])
   );

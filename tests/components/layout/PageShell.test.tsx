@@ -1,5 +1,6 @@
 import { render, screen, within } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it, vi } from "vitest";
 import { PageShell } from "@/components/layout/PageShell";
 
 describe("PageShell navigation", () => {
@@ -29,11 +30,38 @@ describe("PageShell navigation", () => {
     expect(screen.getAllByRole("link")[0]).toHaveAccessibleName("Skip to content");
   });
 
-  it("leaves an empty Materia controls mount beside the main navigation", () => {
+  it("adds the Materia controls mount beside the main navigation only after hydration", () => {
+    // Server HTML has no mount, so materia-controls.js can never insert nodes React then hydrates.
+    expect(renderToStaticMarkup(<PageShell>Page content</PageShell>)).not.toContain("data-kl-controls");
     render(<PageShell>Page content</PageShell>);
     const navigation = screen.getByRole("navigation", { name: "Main navigation" });
-    const mount = navigation.nextElementSibling;
-    expect(mount).toHaveAttribute("data-kl-controls");
+    const menu = navigation.nextElementSibling as HTMLDetailsElement;
+    expect(menu.tagName).toBe("DETAILS");
+    const mount = menu.querySelector("[data-kl-controls]");
     expect(mount).toBeEmptyDOMElement();
+    expect(within(menu).getByText("Settings")).toBeInTheDocument();
+  });
+
+  it("opens the controls on wide screens and keeps them in a disclosure on narrow ones", () => {
+    const listeners: (() => void)[] = [];
+    const media = { matches: false, addEventListener: (_: string, l: () => void) => listeners.push(l), removeEventListener: vi.fn() };
+    vi.spyOn(window, "matchMedia").mockReturnValue(media as unknown as MediaQueryList);
+    const { unmount } = render(<PageShell>Page content</PageShell>);
+    const menu = document.querySelector("details.kl-controls-menu") as HTMLDetailsElement;
+    expect(window.matchMedia).toHaveBeenCalledWith("(min-width: 640px)");
+    expect(menu.open).toBe(false);
+    media.matches = true;
+    listeners.forEach((listener) => listener());
+    expect(menu.open).toBe(true);
+    unmount();
+    expect(media.removeEventListener).toHaveBeenCalledWith("change", listeners[0]);
+    expect(document.querySelector("[data-kl-controls]")).toBeNull();
+  });
+
+  it("marks the Japanese logo text as Japanese and keeps it on one line", () => {
+    render(<PageShell>Page content</PageShell>);
+    const logo = screen.getByText("日本");
+    expect(logo).toHaveAttribute("lang", "ja");
+    expect(logo).toHaveClass("whitespace-nowrap", "shrink-0");
   });
 });

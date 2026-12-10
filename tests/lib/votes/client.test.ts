@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { loadVote } from "@/lib/votes/client";
+import { loadVote, subscribeVoteLoadStatus, voteLoadFailed } from "@/lib/votes/client";
 vi.unmock("@/lib/votes/client");
 const fetchMock = vi.fn();
 beforeEach(() => { fetchMock.mockReset(); vi.stubGlobal("fetch", fetchMock); });
@@ -19,4 +19,17 @@ describe("vote reads", () => {
     expect(results.map((r) => r.status === "rejected" && (r.reason as Error).message)).toEqual(["Could not load votes", "Could not load votes"]);
   });
   it("reports network errors", async () => { fetchMock.mockRejectedValue(new TypeError("offline")); await expect(loadVote("123")).rejects.toThrow("Could not load votes"); });
+  it("flags a failed read for the page once and notifies only on change", async () => {
+    // Start from a successful read: the status is module state shared with the tests above.
+    fetchMock.mockResolvedValue({ ok: true, json: async () => ({ "1": { count: 0, voted: false } }) }); await loadVote("1");
+    const listener = vi.fn(); const unsubscribe = subscribeVoteLoadStatus(listener);
+    fetchMock.mockResolvedValue({ ok: false });
+    await Promise.allSettled([loadVote("1"), loadVote("2")]); await Promise.allSettled([loadVote("3")]);
+    expect(voteLoadFailed()).toBe(true); expect(listener).toHaveBeenCalledTimes(1);
+    fetchMock.mockResolvedValue({ ok: true, json: async () => ({ "1": { count: 0, voted: false } }) });
+    await loadVote("1");
+    expect(voteLoadFailed()).toBe(false); expect(listener).toHaveBeenCalledTimes(2);
+    unsubscribe(); fetchMock.mockResolvedValue({ ok: false }); await Promise.allSettled([loadVote("1")]);
+    expect(listener).toHaveBeenCalledTimes(2);
+  });
 });
