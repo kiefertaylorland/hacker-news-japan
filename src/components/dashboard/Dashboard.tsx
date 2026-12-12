@@ -116,7 +116,7 @@ export function Dashboard({
       {error && <ErrorAlert><p>Couldn&apos;t reach Hacker News search. Check your connection and try again.</p>{results && <p>Previous results are still shown below.</p>}<Button variant="outline" className="mt-3" onClick={retry}>Retry search</Button></ErrorAlert>}
 
       <h2 ref={resultsHeadingRef} id="results-heading" tabIndex={-1} className="sr-only">Stories</h2>
-      <div role="status" aria-live="polite" aria-atomic="true" className="min-h-6">
+      <div role="status" aria-live="polite" aria-atomic="true" className="min-h-6 eva-instrument" data-eva-signal>
         {isLoading && <span className="sr-only">Loading stories</span>}
         {error ? <span>{results ? "Previous results" : "Stories unavailable"}</span> : <ResultsHeader query={query} results={results} isLoading={isLoading} sortBy={sortBy} />}
       </div>

@@ -121,7 +121,7 @@ describe("app entry points", () => {
     expect(markup).toContain("font-sans antialiased");
     expect(markup).toContain("Child content");
     expect(markup).toContain(
-      '<script src="/materia/materia-controls.js" type="module" data-strategy="afterInteractive"></script>'
+      '<script src="/evangelion-controls.js" type="module" data-strategy="afterInteractive"></script>'
     );
 
     expect(metadata.title).toBe("Hacker News Japan");
