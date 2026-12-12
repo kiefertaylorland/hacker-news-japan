@@ -33,7 +33,10 @@ describe("PageShell navigation", () => {
   it("renders labeled Evangelion controls beside the main navigation before hydration", () => {
     // The controls are rendered by React on both the server and client.
     expect(renderToStaticMarkup(<PageShell>Page content</PageShell>)).toContain("data-eva-theme-control");
+    const onReady = vi.fn();
+    document.addEventListener("evangelion:controls-ready", onReady, { once: true });
     render(<PageShell>Page content</PageShell>);
+    expect(onReady).toHaveBeenCalledOnce();
     const navigation = screen.getByRole("navigation", { name: "Main navigation" });
     const menu = navigation.nextElementSibling as HTMLDetailsElement;
     expect(menu.tagName).toBe("DETAILS");

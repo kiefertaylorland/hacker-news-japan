@@ -7,8 +7,8 @@ export function EvangelionControls() {
   const menuRef = useRef<HTMLDetailsElement>(null);
 
   useEffect(() => {
-    const menu = menuRef.current;
-    if (!menu) return;
+    // The disclosure ref is attached before the effect runs.
+    const menu = menuRef.current as HTMLDetailsElement;
     const wide = window.matchMedia("(min-width: 640px)");
     const sync = () => { menu.open = wide.matches; };
     sync();
