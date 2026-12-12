@@ -41,7 +41,7 @@ describe("PageShell navigation", () => {
     const navigation = screen.getByRole("navigation", { name: "Main navigation" });
     const menu = navigation.nextElementSibling as HTMLDetailsElement;
     expect(menu.tagName).toBe("DETAILS");
-    expect(within(menu).getByRole("combobox", { name: "Theme", hidden: true })).toHaveValue("modern");
+    expect(within(menu).getByRole("combobox", { name: "Theme", hidden: true })).toHaveValue("original");
     expect(menu.querySelector("[data-eva-fx-control]")).toBeChecked();
     expect(within(menu).getByText("Settings")).toBeInTheDocument();
   });

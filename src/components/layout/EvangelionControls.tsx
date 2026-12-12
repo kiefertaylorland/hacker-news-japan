@@ -23,7 +23,7 @@ export function EvangelionControls() {
       <div className="eva-preferences kl-controls-menu__panel" role="group" aria-label="Appearance settings">
         <label>
           Theme
-          <select data-eva-theme-control="" defaultValue="modern">
+          <select data-eva-theme-control="" defaultValue="original">
             <option value="original">Original</option>
             <option value="modern">Modern</option>
             <option value="mono">Mono</option>
