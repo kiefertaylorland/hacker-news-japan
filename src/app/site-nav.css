@@ -94,3 +94,185 @@
     display: none !important;
   }
 }
+
+/* Shared screen components. Keep print pagination and document type independent. */
+@media screen {
+  :root[data-eva-theme] {
+    --site-sans: "Geist Variable", Geist, var(--font-noto-sans-jp, "Noto Sans JP"), system-ui, sans-serif;
+    --site-mono: "Geist Mono Variable", "Geist Mono", var(--font-noto-sans-jp, "Noto Sans JP"), monospace;
+    --site-content: 70rem;
+    --site-reading: 45rem;
+    --site-gutter: 2rem;
+    --site-section: 4rem;
+    --site-title: 3rem;
+    --site-heading: 2rem;
+    --site-subheading: 1.5rem;
+    --site-body: 1rem;
+    --site-meta: .875rem;
+    --site-target: 2.75rem;
+    --site-frame: min(var(--site-content), 100% - 2 * var(--site-gutter));
+    --site-feature: 16 / 9;
+    --site-thumb: 20rem;
+  }
+
+  @media (max-width: 48rem) {
+    :root[data-eva-theme] {
+      --site-gutter: 1rem;
+      --site-section: 2.5rem;
+      --site-title: 2rem;
+      --site-heading: 1.625rem;
+      --site-subheading: 1.25rem;
+    }
+  }
+
+  /* Keep the selected palette above the OS light fallback in legacy token sheets. */
+  :root[data-eva-theme]:not([data-theme]) {
+    color-scheme: dark;
+    --kl-background: var(--eva-bg);
+    --kl-surface: var(--eva-surface);
+    --kl-surface-raised: var(--eva-raised);
+    --kl-foreground: var(--eva-ink);
+    --kl-foreground-muted: var(--eva-muted);
+    --kl-foreground-subtle: var(--eva-muted);
+    --kl-border: var(--eva-line);
+    --kl-border-strong: var(--eva-line);
+    --kl-accent: var(--eva-accent);
+    --kl-accent-active: var(--eva-accent);
+    --kl-on-accent: var(--eva-accent-ink);
+  }
+
+  :root[data-eva-theme] body {
+    --eva-font: var(--site-sans);
+    --eva-mono: var(--site-mono);
+    --kl-font-sans: var(--site-sans);
+    --kl-font-mono: var(--site-mono);
+    font: 400 var(--site-body)/1.6 var(--site-sans);
+  }
+
+  /* The aliases let existing templates adopt the components without wrapper elements. */
+  :root[data-eva-theme] :is(.kl-frame, .shell, .site-shell, .page, .container, .kl-project-footer) {
+    box-sizing: border-box;
+    width: var(--site-frame);
+    max-width: var(--site-content);
+    margin-inline: auto;
+    padding-inline: 0;
+  }
+
+  :root[data-eva-theme] :is(.kl-reading, .prose, .lesson, .mako-root .shell:not(.shell--wide) > main) {
+    max-width: var(--site-reading);
+    overflow-wrap: anywhere;
+  }
+
+  :root[data-eva-theme] :is(.kl-section, .hero, .section, .home-opening, .consult-hero) {
+    padding-block: var(--site-section);
+  }
+
+  :root[data-eva-theme] :is(h1, h2, h3, .kl-title, .kl-heading, .kl-subheading) {
+    font-family: var(--site-mono);
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: -.035em;
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+    text-transform: none;
+  }
+  :root[data-eva-theme] :is(h1, .kl-title) { font-size: var(--site-title); }
+  :root[data-eva-theme] :is(h2, .kl-heading) { font-size: var(--site-heading); }
+  :root[data-eva-theme] :is(h3, .kl-subheading, .article-title) { font-size: var(--site-subheading); }
+
+  :root[data-eva-theme] :is(.kl-copy, .body-text, .prose, .lede, .row-text, .hero-summary, .article-description) {
+    font: 400 var(--site-body)/1.6 var(--site-sans);
+  }
+  :root[data-eva-theme] :is(.kl-meta, .eyebrow, .overline, .article-meta, .article-byline,
+    .section-index, .story__sub, .story__site, .freshness, .row-build, .kl-label,
+    .kl-project-nav, .footer-inner, .footer-links, .footer, .site-footer):not(h1, h2, h3) {
+    font: 400 var(--site-meta)/1.5 var(--site-mono);
+  }
+
+  :root[data-eva-theme] .site-header {
+    padding: 0;
+    border: 0;
+    background: var(--eva-bg);
+  }
+  :root[data-eva-theme] :is(.kl-header, .site-header > nav, .page > header > .kl-nav, .resume-toolbar) {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: .5rem 1.5rem;
+    min-height: 5rem;
+    padding: .625rem 0;
+    border: 0;
+    border-bottom: 1px solid var(--eva-line);
+    font: 500 var(--site-meta)/1.5 var(--site-mono);
+    background: var(--eva-bg);
+  }
+  :root[data-eva-theme] :is(.kl-brand, .kl-nav__home, .nav__home, .site-header .brand) {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--site-target);
+    margin-inline-end: auto;
+    font: 600 1rem/1.25 var(--site-mono);
+    letter-spacing: -.025em;
+  }
+  :root[data-eva-theme] :is(.kl-header, .site-header, .page > header) a:not(.brand, .kl-brand, .kl-nav__home, .nav__home) {
+    font: 500 var(--site-meta)/1.5 var(--site-mono);
+    min-height: var(--site-target);
+  }
+  :root[data-eva-theme] :is(.kl-btn, .button, button, select, input:not([type]),
+    input:is([type="search"], [type="text"], [type="email"], [type="password"])) {
+    box-sizing: border-box;
+    min-height: var(--site-target);
+  }
+  :root[data-eva-theme] :is(.kl-btn, .button, .mako-button, .eva-preferences) {
+    font: 500 var(--site-meta)/1.5 var(--site-mono);
+  }
+  :root[data-eva-theme] .eva-preferences { padding-block: 0; }
+  :root[data-eva-theme] :is(.kl-footer, footer.site-footer, .footer, .kl-project-footer) {
+    padding-block: 2rem;
+    border-top: 1px solid var(--eva-line);
+    margin-top: var(--site-section);
+  }
+  :root[data-eva-theme] .kl-project-nav { padding-block: .5rem 0; }
+  :root[data-eva-theme] .kl-project-nav:first-child { border-top: 0; padding-top: 0; }
+  :root[data-eva-theme] :is(.kl-feature, .feature-art img, .article-art img, .boundary-art, .kl-thumb, .scope-art) {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: var(--site-feature);
+    object-fit: contain;
+    background: var(--eva-surface);
+  }
+  :root[data-eva-theme] :is(.kl-thumb, .scope-art) { max-width: var(--site-thumb); }
+  :root[data-eva-theme] .site-header .nav-controls { max-width: 100%; }
+  :root[data-eva-theme] .site-header .nav-contact { padding-inline: .75rem; }
+  :root[data-eva-theme] :is(.kl-row__index, .kl-row__meta, .section-cue, .fine-print, .tag, .figure-caption) {
+    font: 400 var(--site-meta)/1.5 var(--site-mono);
+  }
+  :root[data-eva-theme] .brand-mark { width: 2rem; height: 2rem; }
+}
+
+@media screen and (max-width: 64rem) {
+  :root[data-eva-theme] .site-header { position: relative; }
+  :root[data-eva-theme] .site-header .navlinks {
+    border: 0;
+    width: 100%;
+    display: flex;
+    order: 3;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: 0 1.25rem;
+    padding: 0;
+    margin: 0;
+    overflow: visible;
+  }
+  :root[data-eva-theme] .site-header .navlinks a { margin: 0; padding-inline: 0; }
+  :root[data-eva-theme] .site-header .nav-contact { margin-inline-start: 0; }
+  :root[data-eva-theme] .site-header .navlinks a::after { bottom: 0; }
+}
+@media screen and (max-width: 48rem) {
+  :root[data-eva-theme] :is(.kl-header, .site-header > nav, .page > header > .kl-nav) {
+    gap: .5rem 1rem;
+    justify-content: flex-start;
+  }
+}

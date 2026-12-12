@@ -396,3 +396,13 @@
   outline: 2px solid var(--eva-accent);
   outline-offset: 3px;
 }
+
+@media screen {
+  .site-masthead { border-bottom: 0; background: var(--eva-bg); }
+  .site-masthead .kl-controls-menu { margin-inline-start: auto; }
+  @media (max-width: 639px) {
+    .site-masthead nav { order: 3; flex-basis: 100%; }
+    .site-masthead .nav-link { padding-inline: .5rem; }
+  }
+  .story-motion .text-xs { font-size: var(--site-meta); line-height: 1.5; }
+}
