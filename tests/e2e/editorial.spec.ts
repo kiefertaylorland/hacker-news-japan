@@ -151,18 +151,21 @@ test("Evangelion preferences persist and FX respect reduced motion", async ({ pa
   const root = page.locator("html");
   const theme = page.getByRole("combobox", { name: "Theme", exact: true });
   const fx = page.getByRole("checkbox", { name: "FX", exact: true });
-  await expect(theme).toHaveValue("mono");
-  await expect(fx).not.toBeChecked();
-  for (const value of ["original", "modern"]) {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await expect(theme).toHaveValue("modern");
+  await expect(fx).toBeChecked();
+  await expect(root).toHaveAttribute("data-eva-fx", "on");
+  for (const value of ["original", "mono"]) {
     await theme.selectOption(value);
     await expect(root).toHaveAttribute("data-eva-theme", value);
   }
-  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await fx.uncheck();
+  await page.reload();
+  await expect(theme).toHaveValue("mono");
+  await expect(fx).not.toBeChecked();
+  await expect(root).toHaveAttribute("data-eva-fx", "off");
   await fx.check();
   await expect(root).toHaveAttribute("data-eva-fx", "on");
-  await page.reload();
-  await expect(theme).toHaveValue("modern");
-  await expect(fx).toBeChecked();
   await page.emulateMedia({ reducedMotion: "reduce" });
   await expect(root).toHaveAttribute("data-eva-fx", "off");
 });
