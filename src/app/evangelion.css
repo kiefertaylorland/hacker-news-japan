@@ -54,6 +54,8 @@
 }
 
 .eva-preferences {
+  min-width: 0;
+  max-width: 100%;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -65,28 +67,65 @@
 }
 
 .eva-preferences label {
+  flex-wrap: wrap;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 2.75rem;
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
 }
 
 .eva-preferences select {
-  min-height: 2rem;
+  box-sizing: border-box;
+  max-width: 100%;
+  min-height: 2.75rem;
   color: var(--eva-ink, white);
   background: var(--eva-surface, #171717);
   border: 1px solid var(--eva-line, #737373);
   border-radius: 0;
   padding: 0.25rem 0.5rem;
   font: inherit;
+  cursor: pointer;
+}
+
+.eva-preferences label:has(input) {
+  cursor: pointer;
 }
 
 .eva-preferences input {
+  cursor: pointer;
+  width: 1.125rem;
+  height: 1.125rem;
+  margin: 0;
   accent-color: var(--eva-accent, #e9e9e9);
+}
+
+@media (hover: hover) {
+  .eva-preferences select:hover {
+    border-color: var(--eva-accent, currentColor);
+  }
+
+  .eva-preferences label:has(input):hover {
+    color: var(--eva-ink, inherit);
+  }
 }
 
 .eva-preferences :focus-visible {
   outline: 2px solid var(--eva-accent, #e9e9e9);
   outline-offset: 3px;
+}
+
+@media (forced-colors: active) {
+  .eva-preferences :focus-visible {
+    outline-color: Highlight;
+  }
+}
+
+@media print {
+  .eva-preferences {
+    display: none;
+  }
 }
 
 .eva-instrument {
