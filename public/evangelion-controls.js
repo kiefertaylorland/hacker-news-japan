@@ -9,11 +9,11 @@
     try {
       const saved = JSON.parse(value === undefined ? localStorage.getItem(key) : value);
       return {
-        theme: themes.has(saved?.theme) ? saved.theme : "mono",
-        fx: saved?.fx === true,
+        theme: themes.has(saved?.theme) ? saved.theme : "modern",
+        fx: typeof saved?.fx === "boolean" ? saved.fx : true,
       };
     } catch {
-      return { theme: "mono", fx: false };
+      return { theme: "modern", fx: true };
     }
   }
 

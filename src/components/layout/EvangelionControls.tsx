@@ -23,13 +23,13 @@ export function EvangelionControls() {
       <div className="eva-preferences kl-controls-menu__panel" role="group" aria-label="Appearance settings">
         <label>
           Theme
-          <select data-eva-theme-control="" defaultValue="mono">
+          <select data-eva-theme-control="" defaultValue="modern">
             <option value="original">Original</option>
             <option value="modern">Modern</option>
             <option value="mono">Mono</option>
           </select>
         </label>
-        <label><input data-eva-fx-control="" type="checkbox" /> FX</label>
+        <label><input data-eva-fx-control="" type="checkbox" defaultChecked /> FX</label>
       </div>
     </details>
   );
