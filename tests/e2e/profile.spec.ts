@@ -18,7 +18,7 @@ test("profile shows the user, creation time, and upvoted and favorite submission
   await card.getByRole("button", { name: "Save story" }).click();
   expect((await saved).ok()).toBe(true);
 
-  await card.getByRole("link", { name: /comments$/ }).click();
+  await card.getByRole("link", { name: /^\d+ comments?$/ }).click();
   const body = `Profile comment ${crypto.randomUUID()}`;
   await page.getByRole("textbox", { name: "Comment", exact: true }).fill(body);
   await page.getByRole("button", { name: "Add comment" }).click();

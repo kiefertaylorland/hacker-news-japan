@@ -39,9 +39,9 @@ vi.mock("next/script", () => ({
     createElement("script", { src, type, "data-strategy": strategy }),
 }));
 
-// next/font is compiled by Next; the test only needs the class name it hands to <html>.
+// next/font is compiled by Next; capture its configuration and expose the generated class.
 vi.mock("next/font/google", () => ({
-  Noto_Sans_JP: () => ({ variable: "font-noto-sans-jp-variable" }),
+  Noto_Sans_JP: vi.fn(() => ({ variable: "font-noto-sans-jp-variable" })),
 }));
 
 vi.mock("@/lib/auth/user", () => ({
@@ -56,6 +56,7 @@ vi.mock("@/lib/search/cached", () => ({
   getCachedStories: vi.fn(),
 }));
 
+import { Noto_Sans_JP } from "next/font/google";
 import Loading from "@/app/loading";
 import RootLayout, { metadata } from "@/app/layout";
 import Home from "@/app/page";
@@ -116,7 +117,11 @@ describe("app entry points", () => {
       createElement(RootLayout, null, createElement("main", null, "Child content"))
     );
 
+    expect(Noto_Sans_JP).toHaveBeenCalledWith({
+      weight: "variable", display: "swap", preload: false, variable: "--font-noto-sans-jp",
+    });
     expect(markup).toContain('lang="en"');
+    expect(markup).toContain('data-eva-theme="mono" data-eva-fx="off"');
     expect(markup).toContain("dark scroll-smooth font-noto-sans-jp-variable");
     expect(markup).toContain("font-sans antialiased");
     expect(markup).toContain("Child content");
