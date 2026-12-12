@@ -39,9 +39,13 @@ vi.mock("next/script", () => ({
     createElement("script", { src, type, "data-strategy": strategy }),
 }));
 
-// next/font is compiled by Next; capture its configuration and expose the generated class.
+// The font is configured at module import, before Vitest clears mock call histories.
+const fontOptions = vi.hoisted((): unknown[] => []);
 vi.mock("next/font/google", () => ({
-  Noto_Sans_JP: vi.fn(() => ({ variable: "font-noto-sans-jp-variable" })),
+  Noto_Sans_JP: (options: unknown) => {
+    fontOptions.push(options);
+    return { variable: "font-noto-sans-jp-variable" };
+  },
 }));
 
 vi.mock("@/lib/auth/user", () => ({
@@ -56,7 +60,6 @@ vi.mock("@/lib/search/cached", () => ({
   getCachedStories: vi.fn(),
 }));
 
-import { Noto_Sans_JP } from "next/font/google";
 import Loading from "@/app/loading";
 import RootLayout, { metadata } from "@/app/layout";
 import Home from "@/app/page";
@@ -117,7 +120,7 @@ describe("app entry points", () => {
       createElement(RootLayout, null, createElement("main", null, "Child content"))
     );
 
-    expect(Noto_Sans_JP).toHaveBeenCalledWith({
+    expect(fontOptions[0]).toEqual({
       weight: "variable", display: "swap", preload: false, variable: "--font-noto-sans-jp",
     });
     expect(markup).toContain('lang="en"');
