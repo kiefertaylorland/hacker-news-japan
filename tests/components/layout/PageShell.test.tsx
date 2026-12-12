@@ -30,15 +30,18 @@ describe("PageShell navigation", () => {
     expect(screen.getAllByRole("link")[0]).toHaveAccessibleName("Skip to content");
   });
 
-  it("adds the Materia controls mount beside the main navigation only after hydration", () => {
-    // Server HTML has no mount, so materia-controls.js can never insert nodes React then hydrates.
-    expect(renderToStaticMarkup(<PageShell>Page content</PageShell>)).not.toContain("data-kl-controls");
+  it("renders labeled Evangelion controls beside the main navigation before hydration", () => {
+    // The controls are rendered by React on both the server and client.
+    expect(renderToStaticMarkup(<PageShell>Page content</PageShell>)).toContain("data-eva-theme-control");
+    const onReady = vi.fn();
+    document.addEventListener("evangelion:controls-ready", onReady, { once: true });
     render(<PageShell>Page content</PageShell>);
+    expect(onReady).toHaveBeenCalledOnce();
     const navigation = screen.getByRole("navigation", { name: "Main navigation" });
     const menu = navigation.nextElementSibling as HTMLDetailsElement;
     expect(menu.tagName).toBe("DETAILS");
-    const mount = menu.querySelector("[data-kl-controls]");
-    expect(mount).toBeEmptyDOMElement();
+    expect(within(menu).getByRole("combobox", { name: "Theme", hidden: true })).toHaveValue("mono");
+    expect(menu.querySelector("[data-eva-fx-control]")).not.toBeChecked();
     expect(within(menu).getByText("Settings")).toBeInTheDocument();
   });
 
@@ -55,7 +58,7 @@ describe("PageShell navigation", () => {
     expect(menu.open).toBe(true);
     unmount();
     expect(media.removeEventListener).toHaveBeenCalledWith("change", listeners[0]);
-    expect(document.querySelector("[data-kl-controls]")).toBeNull();
+    expect(document.querySelector("[data-eva-theme-control]")).toBeNull();
   });
 
   it("marks the Japanese logo text as Japanese and keeps it on one line", () => {

@@ -6,8 +6,7 @@ import { SpeedInsights } from "@vercel/speed-insights/next";
 import "@fontsource-variable/geist";
 import "@fontsource-variable/geist-mono";
 import "./globals.css";
-import "./materia/materia.css";
-import "./materia/site.css";
+import "./evangelion.css";
 import "./site-nav.css";
 
 // Japanese glyphs. Google serves CJK as unicode-range slices, so only the characters a page uses download;
@@ -28,14 +27,14 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={`dark scroll-smooth ${notoSansJP.variable}`} data-theme="materia">
+    <html lang="en" className={`dark scroll-smooth ${notoSansJP.variable}`} data-eva-theme="mono" data-eva-fx="off" suppressHydrationWarning>
       <body className="font-sans antialiased">
         <div className="min-h-screen w-full">
           {children}
         </div>
         <Analytics />
         <SpeedInsights />
-        <Script src="/materia/materia-controls.js" type="module" strategy="afterInteractive" />
+        <Script src="/evangelion-controls.js" type="module" strategy="afterInteractive" />
       </body>
     </html>
   );

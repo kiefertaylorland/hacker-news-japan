@@ -39,9 +39,13 @@ vi.mock("next/script", () => ({
     createElement("script", { src, type, "data-strategy": strategy }),
 }));
 
-// next/font is compiled by Next; the test only needs the class name it hands to <html>.
+// The font is configured at module import, before Vitest clears mock call histories.
+const fontOptions = vi.hoisted((): unknown[] => []);
 vi.mock("next/font/google", () => ({
-  Noto_Sans_JP: () => ({ variable: "font-noto-sans-jp-variable" }),
+  Noto_Sans_JP: (options: unknown) => {
+    fontOptions.push(options);
+    return { variable: "font-noto-sans-jp-variable" };
+  },
 }));
 
 vi.mock("@/lib/auth/user", () => ({
@@ -116,12 +120,16 @@ describe("app entry points", () => {
       createElement(RootLayout, null, createElement("main", null, "Child content"))
     );
 
+    expect(fontOptions[0]).toEqual({
+      weight: "variable", display: "swap", preload: false, variable: "--font-noto-sans-jp",
+    });
     expect(markup).toContain('lang="en"');
+    expect(markup).toContain('data-eva-theme="mono" data-eva-fx="off"');
     expect(markup).toContain("dark scroll-smooth font-noto-sans-jp-variable");
     expect(markup).toContain("font-sans antialiased");
     expect(markup).toContain("Child content");
     expect(markup).toContain(
-      '<script src="/materia/materia-controls.js" type="module" data-strategy="afterInteractive"></script>'
+      '<script src="/evangelion-controls.js" type="module" data-strategy="afterInteractive"></script>'
     );
 
     expect(metadata.title).toBe("Hacker News Japan");

@@ -124,13 +124,14 @@ test.describe("touch and responsive accessibility", () => {
   });
 });
 
-// The Materia bevel is a box-shadow, which used to replace the shadcn focus ring; every control needs a visible outline.
-test("keyboard focus is visible on Materia-styled controls", async ({ page }) => {
+// Appearance controls and feed filters need a visible keyboard focus outline.
+test("keyboard focus is visible on Evangelion-styled controls", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator("article.story-row").first()).toBeVisible();
-  // In tab order: the masthead SFX toggle, then the filter and sort controls.
+  // In tab order: appearance controls, then the filter and sort controls.
   const targets = [
-    page.getByRole("button", { name: /^SFX/ }),
+    page.getByRole("combobox", { name: "Theme", exact: true }),
+    page.getByRole("checkbox", { name: "FX", exact: true }),
     page.getByRole("radio", { name: "All Stories", exact: true }),
     page.getByRole("combobox", { name: "Date range" }),
     page.getByRole("radio", { name: "Newest", exact: true }),
@@ -140,7 +141,28 @@ test("keyboard focus is visible on Materia-styled controls", async ({ page }) =>
     for (let i = 0; i < 60 && !(await target.evaluate((node) => node === document.activeElement)); i++) await page.keyboard.press("Tab");
     await expect(target).toBeFocused();
     const outline = await target.evaluate((node) => { const style = getComputedStyle(node); return { style: style.outlineStyle, width: style.outlineWidth }; });
-    expect(outline).toEqual({ style: "solid", width: "2px" });
+    expect(outline, `Focus outline for ${target}`).toEqual({ style: "solid", width: "2px" });
   }
 });
 
+
+test("Evangelion preferences persist and FX respect reduced motion", async ({ page }) => {
+  await page.goto("/");
+  const root = page.locator("html");
+  const theme = page.getByRole("combobox", { name: "Theme", exact: true });
+  const fx = page.getByRole("checkbox", { name: "FX", exact: true });
+  await expect(theme).toHaveValue("mono");
+  await expect(fx).not.toBeChecked();
+  for (const value of ["original", "modern"]) {
+    await theme.selectOption(value);
+    await expect(root).toHaveAttribute("data-eva-theme", value);
+  }
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await fx.check();
+  await expect(root).toHaveAttribute("data-eva-fx", "on");
+  await page.reload();
+  await expect(theme).toHaveValue("modern");
+  await expect(fx).toBeChecked();
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(root).toHaveAttribute("data-eva-fx", "off");
+});

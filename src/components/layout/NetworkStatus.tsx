@@ -15,5 +15,5 @@ export function NetworkStatus() {
       window.removeEventListener("offline", update);
     };
   }, []);
-  return offline ? <ErrorAlert>You appear to be offline. You can keep reading loaded stories. Reconnect, then retry your request.</ErrorAlert> : null;
+  return offline ? <div className="eva-instrument" data-tone="alert" data-eva-signal><ErrorAlert>You appear to be offline. You can keep reading loaded stories. Reconnect, then retry your request.</ErrorAlert></div> : null;
 }

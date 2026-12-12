@@ -1,0 +1,117 @@
+/* EVA-UI palettes adapted from ff.bio/ui/evangelion/docs/theming. */
+:root[data-eva-theme] {
+  color-scheme: dark;
+  --eva-bg: #0a0a0a;
+  --eva-surface: #171717;
+  --eva-raised: #212121;
+  --eva-ink: #fff;
+  --eva-muted: #b4b4b4;
+  --eva-accent: #e9e9e9;
+  --eva-ok: #e9e9e9;
+  --eva-alert: #fff;
+  --eva-line: #737373;
+  --eva-accent-ink: #09090b;
+  --eva-font: Geist, system-ui, sans-serif;
+  --eva-mono: "Geist Mono", ui-monospace, monospace;
+
+  --kl-background: var(--eva-bg);
+  --kl-surface: var(--eva-surface);
+  --kl-surface-raised: var(--eva-raised);
+  --kl-foreground: var(--eva-ink);
+  --kl-foreground-muted: var(--eva-muted);
+  --kl-accent: var(--eva-accent);
+  --kl-accent-active: var(--eva-accent);
+  --kl-on-accent: var(--eva-accent-ink);
+  --kl-border: var(--eva-line);
+  --kl-border-strong: var(--eva-line);
+  --kl-danger: var(--eva-alert);
+}
+
+:root[data-eva-theme="original"] {
+  --eva-bg: #060405;
+  --eva-surface: #0b0607;
+  --eva-raised: #12090a;
+  --eva-ink: #f4e8dc;
+  --eva-muted: #cfb9ab;
+  --eva-accent: #f08724;
+  --eva-ok: #5ee39b;
+  --eva-alert: #ff665c;
+  --eva-line: #a66131;
+  --eva-accent-ink: #060405;
+  --eva-font: "Arial Narrow", Geist, system-ui, sans-serif;
+}
+
+:root[data-eva-theme="modern"] {
+  --eva-bg: #09090b;
+  --eva-surface: #18181b;
+  --eva-raised: #27272a;
+  --eva-ink: #fafafa;
+  --eva-muted: #b4b4bc;
+  --eva-accent: #d5b465;
+  --eva-ok: #8f9bdc;
+  --eva-alert: #ff7d67;
+  --eva-line: #71717b;
+}
+
+.eva-preferences {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  margin: 0;
+  padding: 0.5rem 0;
+  color: var(--eva-muted, #b4b4b4);
+  font: 0.875rem var(--eva-mono, monospace);
+}
+
+.eva-preferences label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.eva-preferences select {
+  min-height: 2rem;
+  color: var(--eva-ink, white);
+  background: var(--eva-surface, #171717);
+  border: 1px solid var(--eva-line, #737373);
+  border-radius: 0;
+  padding: 0.25rem 0.5rem;
+  font: inherit;
+}
+
+.eva-preferences input {
+  accent-color: var(--eva-accent, #e9e9e9);
+}
+
+.eva-preferences :focus-visible {
+  outline: 2px solid var(--eva-accent, #e9e9e9);
+  outline-offset: 3px;
+}
+
+.eva-instrument {
+  background: var(--eva-surface);
+  color: var(--eva-ink);
+  border: 1px solid var(--eva-line);
+  border-inline-start: 0.25rem solid var(--eva-accent);
+  padding: 1rem;
+}
+
+.eva-instrument[data-tone="warn"],
+.eva-instrument[data-tone="alert"] {
+  border-inline-start-color: var(--eva-alert);
+}
+
+.eva-instrument[data-tone="ok"] {
+  border-inline-start-color: var(--eva-ok);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-eva-fx="on"] [data-eva-signal] {
+    animation: eva-signal 1.4s ease-in-out infinite alternate;
+  }
+
+  @keyframes eva-signal {
+    to { box-shadow: inset 0 0 1rem color-mix(in srgb, var(--eva-accent) 32%, transparent); }
+  }
+}
