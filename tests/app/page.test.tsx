@@ -124,7 +124,7 @@ describe("app entry points", () => {
       weight: "variable", display: "swap", preload: false, variable: "--font-noto-sans-jp",
     });
     expect(markup).toContain('lang="en"');
-    expect(markup).toContain('data-eva-theme="modern" data-eva-fx="off"');
+    expect(markup).toContain('data-eva-theme="original" data-eva-fx="off"');
     expect(markup).toContain("dark scroll-smooth font-noto-sans-jp-variable");
     expect(markup).toContain("font-sans antialiased");
     expect(markup).toContain("Child content");

@@ -27,7 +27,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={`dark scroll-smooth ${notoSansJP.variable}`} data-eva-theme="modern" data-eva-fx="off" suppressHydrationWarning>
+    <html lang="en" className={`dark scroll-smooth ${notoSansJP.variable}`} data-eva-theme="original" data-eva-fx="off" suppressHydrationWarning>
       <body className="font-sans antialiased">
         <div className="min-h-screen w-full">
           {children}
