@@ -5,6 +5,7 @@
 }
 
 .kl-project-nav {
+  container-type: inline-size;
   box-sizing: border-box;
   width: 100%;
   min-width: 0;
@@ -46,17 +47,45 @@
   overflow-wrap: anywhere;
 }
 
-.kl-project-nav a[aria-current="true"],
-.kl-project-nav a:hover {
+.kl-project-nav a:is(:hover, :focus-visible, [aria-current="true"]) {
   color: var(--eva-accent, var(--mako-ink-label-hi, currentColor));
   text-decoration: underline;
-  text-decoration-thickness: 2px;
+  text-decoration-thickness: 1px;
   text-underline-offset: 0.25em;
+}
+
+.kl-project-nav a[aria-current="true"] {
+  font-weight: 700;
+  text-decoration-thickness: 2px;
 }
 
 .kl-project-nav a:focus-visible {
   outline: 2px solid var(--eva-accent, var(--mako-ink-label-hi, currentColor));
   outline-offset: -2px;
+}
+
+/* Keep short destinations paired and give the course title its own row. */
+@container (max-width: 40rem) {
+  .kl-project-nav ul {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .kl-project-nav li:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
+
+@container (max-width: 17rem) {
+  .kl-project-nav ul {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (forced-colors: active) {
+  .kl-project-nav a:focus-visible {
+    outline-color: Highlight;
+  }
 }
 
 @media print {

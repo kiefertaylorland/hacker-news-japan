@@ -353,6 +353,13 @@
   cursor: pointer;
 }
 
+@media (max-width: 639px) {
+  .kl-controls-menu[open] > summary {
+    border-color: var(--eva-accent);
+    color: var(--eva-accent);
+  }
+}
+
 .kl-controls-menu > summary::-webkit-details-marker {
   display: none;
 }
