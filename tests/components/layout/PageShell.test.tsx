@@ -22,9 +22,10 @@ describe("PageShell navigation", () => {
     expect(screen.getByRole("main")).toHaveAttribute("id", "main-content");
   });
 
-  it("offers all sites, identifies Japan News and keeps skip navigation first", () => {
+  it("offers all sites in the footer, identifies Japan News and keeps skip navigation first", () => {
     render(<PageShell>Page content</PageShell>);
     const navigation = screen.getByRole("navigation", { name: "Kiefer Land sites" });
+    expect(screen.getByRole("contentinfo")).toContainElement(navigation);
     expect(within(navigation).getAllByRole("link")).toHaveLength(7);
     expect(within(navigation).getByRole("link", { current: true })).toHaveAccessibleName("Japan News");
     expect(screen.getAllByRole("link")[0]).toHaveAccessibleName("Skip to content");
