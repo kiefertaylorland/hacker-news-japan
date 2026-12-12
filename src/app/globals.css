@@ -376,3 +376,16 @@
     display: none;
   }
 }
+
+/* Keep an outline on controls whose utility classes suppress the browser outline. */
+[data-eva-theme] :is(
+  [data-variant],
+  button[role="combobox"],
+  .filter-motion,
+  .eva-preferences select,
+  .eva-preferences input,
+  .kl-controls-menu > summary
+):focus-visible {
+  outline: 2px solid var(--eva-accent);
+  outline-offset: 3px;
+}

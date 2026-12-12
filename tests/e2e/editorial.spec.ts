@@ -141,7 +141,7 @@ test("keyboard focus is visible on Evangelion-styled controls", async ({ page })
     for (let i = 0; i < 60 && !(await target.evaluate((node) => node === document.activeElement)); i++) await page.keyboard.press("Tab");
     await expect(target).toBeFocused();
     const outline = await target.evaluate((node) => { const style = getComputedStyle(node); return { style: style.outlineStyle, width: style.outlineWidth }; });
-    expect(outline).toEqual({ style: "solid", width: "2px" });
+    expect(outline, `Focus outline for ${target}`).toEqual({ style: "solid", width: "2px" });
   }
 });
 
