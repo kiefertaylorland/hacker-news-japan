@@ -104,7 +104,7 @@
     --site-reading: 45rem;
     --site-gutter: 2rem;
     --site-section: 4rem;
-    --site-title: 3rem;
+    --site-title: 4rem;
     --site-heading: 2rem;
     --site-subheading: 1.5rem;
     --site-body: 1rem;
@@ -119,7 +119,7 @@
     :root[data-eva-theme] {
       --site-gutter: 1rem;
       --site-section: 2.5rem;
-      --site-title: 2rem;
+      --site-title: 2.5rem;
       --site-heading: 1.625rem;
       --site-subheading: 1.25rem;
     }
@@ -168,10 +168,10 @@
   }
 
   :root[data-eva-theme] :is(h1, h2, h3, .kl-title, .kl-heading, .kl-subheading) {
-    font-family: var(--site-mono);
-    font-weight: 600;
+    font-family: var(--site-display);
+    font-weight: 700;
     line-height: 1.2;
-    letter-spacing: -.035em;
+    letter-spacing: .005em;
     overflow-wrap: anywhere;
     text-wrap: balance;
     text-transform: none;
@@ -275,4 +275,157 @@
     gap: .5rem 1rem;
     justify-content: flex-start;
   }
+}
+
+/* Original display and data registers. The glyph fallback covers Japanese text. */
+@font-face {
+  font-family: "Barlow Condensed";
+  src: url("./barlow.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+
+@media screen {
+  :root[data-eva-theme="original"] {
+    --site-display: "Barlow Condensed", var(--site-sans);
+    --eva-telop: var(--site-display);
+    --eva-rule: rgb(240 135 36 / 38%);
+    --eva-wash: rgb(240 135 36 / 7%);
+    --eva-stripe: repeating-linear-gradient(-58deg, var(--eva-accent) 0 5px, transparent 5px 9px);
+    --eva-grid: linear-gradient(var(--eva-wash) 1px, transparent 1px),
+      linear-gradient(90deg, var(--eva-wash) 1px, transparent 1px);
+  }
+
+  :root[data-eva-theme] :is(.kl-header, .site-header > nav, .page > header > .kl-nav, .resume-toolbar) {
+    border-top: 4px solid var(--eva-accent);
+    border-bottom: 1px solid var(--eva-accent);
+    background: linear-gradient(90deg, var(--eva-accent) 0 3rem, transparent 3rem) bottom left / 100% 4px no-repeat;
+  }
+  :root[data-eva-theme] :is(.kl-brand, .kl-nav__home, .nav__home, .site-header .brand) {
+    color: var(--eva-ink);
+    font: 700 1.375rem/1.1 var(--site-display);
+    letter-spacing: .025em;
+    text-transform: uppercase;
+  }
+  :root[data-eva-theme] .eva-preferences label {
+    box-sizing: border-box;
+    padding-inline: .75rem;
+    color: var(--eva-accent);
+    border: 1px solid var(--eva-line);
+    background: var(--eva-raised);
+    font: 700 1.125rem/1 var(--site-display);
+    letter-spacing: .06em;
+  }
+  .eva-preferences label:has(:checked) { box-shadow: inset 0 -3px var(--eva-accent); }
+  .eva-preferences label:hover { border-color: var(--eva-accent); }
+  :root[data-eva-theme] body h1 { line-height: 1.02; text-transform: uppercase; }
+  :root[data-eva-theme] :is(.kl-readout, .eyebrow, .overline, .kl-label, .section-index, .mako-label):not(:where(h1,h2,h3)) {
+    font: 500 .875rem/1.45 var(--site-mono);
+    color: var(--eva-accent);
+    letter-spacing: .055em;
+    text-transform: uppercase;
+  }
+  :root[data-eva-theme] :is(.kl-panel-face, .prose:not(:where(.lesson .prose)), .resume-document, .lesson) {
+    position: relative;
+    box-sizing: border-box;
+    padding-inline: clamp(1rem, 3vw, 2.5rem);
+    border: 1px solid var(--eva-rule);
+    border-top: 3px solid var(--eva-accent);
+    background: var(--eva-surface);
+    color: var(--eva-ink);
+  }
+  :root[data-eva-theme] .kl-panel-face {
+    margin-block: 1.5rem;
+    background: var(--eva-stripe) top right / 5rem .5rem no-repeat,
+      var(--eva-grid), var(--eva-surface);
+    background-size: 5rem .5rem, 32px 32px, 32px 32px;
+  }
+  :root[data-eva-theme] :is(.prose:not(:where(.lesson .prose)),.resume-document,.lesson) {
+    padding-block: 2rem;
+    line-height: 1.72;
+    counter-reset: chapter;
+  }
+  :root[data-eva-theme] :is(.prose:not(:where(.lesson .prose)),.resume-document,.lesson) h2 {
+    border-block-start: 1px solid var(--eva-rule);
+    padding-block-start: .75rem;
+    counter-increment: chapter;
+  }
+  :root[data-eva-theme] :is(.prose:not(:where(.lesson .prose)),.resume-document,.lesson) h2::before {
+    content: counter(chapter, decimal-leading-zero) " / " / "";
+    color: var(--eva-accent);
+    font: 500 1rem var(--site-mono);
+  }
+  :root[data-eva-theme] :is(pre, blockquote, .callout, .no-results, .empty:not([hidden])) {
+    border-inline-start: 3px solid var(--eva-accent);
+    background-color: var(--eva-raised);
+    padding: 1rem;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+  :root[data-eva-theme] pre { overflow: auto; font-family: var(--site-mono); }
+  :root[data-eva-theme] :is(.kl-btn, .button, .mako-button, .filter-chip, .nav-link, .reset-filters) {
+    font: 700 1.125rem/1.15 var(--site-display);
+    letter-spacing: .035em;
+    text-transform: uppercase;
+    border-radius: 0;
+    min-height: var(--site-target);
+  }
+  :root[data-eva-theme] :is(.kl-btn--primary, .button:not(.secondary), .btn--main,
+      .filter-chip[aria-pressed="true"], .nav-link[aria-current="page"], .kl-project-nav [aria-current]) {
+    color: var(--eva-accent-ink);
+    background: var(--eva-accent);
+    border-color: var(--eva-accent);
+  }
+  :root[data-eva-theme] :is(.kl-btn, .button, .mako-button, .filter-chip, .nav-link, .kl-project-nav a):hover {
+    background: var(--eva-ink);
+    color: var(--eva-bg);
+    border-color: var(--eva-ink);
+  }
+  :root[data-eva-theme] :is(input,select,textarea,progress) { accent-color: var(--eva-accent); }
+  :root[data-eva-theme] :is(input[type="search"],input[type="email"],input[type="text"],textarea,select) {
+    background-color: var(--eva-raised);
+    color: var(--eva-ink);
+    border-color: var(--eva-line);
+    border-radius: 0;
+    font: 400 1rem/1.4 var(--site-sans);
+  }
+  :root[data-eva-theme] :is(input,textarea)::placeholder { color: var(--eva-muted); opacity: 1; }
+  :root[data-eva-theme] :is(dialog, [role="dialog"], [role="tooltip"]) {
+    color: var(--eva-ink);
+    background-color: var(--eva-raised);
+    border: 1px solid var(--eva-accent);
+    border-radius: 0;
+  }
+  :root[data-eva-theme] :is([aria-invalid="true"], [role="alert"], .stale) { border-color: var(--eva-alert); color: var(--eva-alert); }
+  :root[data-eva-theme] :is(.kl-row__index, .row__index, .row-index, .meter__num, .freshness__time) {
+    font: 500 .875rem/1.5 var(--site-mono);
+    font-variant-numeric: tabular-nums;
+    color: var(--eva-accent);
+  }
+  :root[data-eva-theme] :is(.kl-row, .article-row, .row, .story-row, .skill-row):is(:hover,:focus-within) {
+    background-color: var(--eva-wash);
+    box-shadow: inset 3px 0 var(--eva-accent);
+  }
+  :root[data-eva-theme] .kl-project-nav ul { gap: .375rem; }
+  :root[data-eva-theme] .kl-project-nav a {
+    padding-inline: .75rem;
+    border: 1px solid var(--eva-rule);
+    text-decoration: none;
+    color: var(--eva-ink);
+  }
+  :root[data-eva-theme] :focus-visible {
+    outline: 2px solid var(--eva-ok);
+    outline-offset: 3px;
+  }
+  :root[data-eva-theme] :disabled { cursor: not-allowed; }
+}
+@media screen {
+  :root[data-eva-theme] :is(h2,h3):is(.section-index,.kl-label,.mako-label) {
+    font: 700 var(--site-heading)/1.2 var(--site-display);
+    letter-spacing: .005em;
+  }
+  :root[data-eva-theme] h3.kl-label { font-size: var(--site-subheading); }
+}
+@media (forced-colors: active) {
+  :root[data-eva-theme] :focus-visible { outline-color: Highlight; }
 }

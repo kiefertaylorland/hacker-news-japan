@@ -33,7 +33,7 @@ describe("PageShell navigation", () => {
 
   it("renders labeled Evangelion controls beside the main navigation before hydration", () => {
     // The controls are rendered by React on both the server and client.
-    expect(renderToStaticMarkup(<PageShell>Page content</PageShell>)).toContain("data-eva-theme-control");
+    expect(renderToStaticMarkup(<PageShell>Page content</PageShell>)).toContain("data-eva-fx-control");
     const onReady = vi.fn();
     document.addEventListener("evangelion:controls-ready", onReady, { once: true });
     render(<PageShell>Page content</PageShell>);
@@ -41,25 +41,30 @@ describe("PageShell navigation", () => {
     const navigation = screen.getByRole("navigation", { name: "Main navigation" });
     const menu = navigation.nextElementSibling as HTMLDetailsElement;
     expect(menu.tagName).toBe("DETAILS");
-    expect(within(menu).getByRole("combobox", { name: "Theme", hidden: true })).toHaveValue("original");
+    expect(within(menu).queryByRole("combobox", { name: "Theme", hidden: true })).toBeNull();
     expect(menu.querySelector("[data-eva-fx-control]")).toBeChecked();
     expect(within(menu).getByText("Settings")).toBeInTheDocument();
   });
 
   it("opens the controls on wide screens and keeps them in a disclosure on narrow ones", () => {
-    const listeners: (() => void)[] = [];
-    const media = { matches: false, addEventListener: (_: string, l: () => void) => listeners.push(l), removeEventListener: vi.fn() };
+    const media = Object.assign(new EventTarget(), { matches: false });
+    const add = vi.spyOn(media, "addEventListener");
+    const remove = vi.spyOn(media, "removeEventListener");
     vi.spyOn(window, "matchMedia").mockReturnValue(media as unknown as MediaQueryList);
     const { unmount } = render(<PageShell>Page content</PageShell>);
     const menu = document.querySelector("details.kl-controls-menu") as HTMLDetailsElement;
     expect(window.matchMedia).toHaveBeenCalledWith("(min-width: 640px)");
     expect(menu.open).toBe(false);
     media.matches = true;
-    listeners.forEach((listener) => listener());
+    expect(add).toHaveBeenCalledWith("change", expect.any(Function));
+    media.dispatchEvent(new Event("change"));
     expect(menu.open).toBe(true);
     unmount();
-    expect(media.removeEventListener).toHaveBeenCalledWith("change", listeners[0]);
-    expect(document.querySelector("[data-eva-theme-control]")).toBeNull();
+    expect(remove).toHaveBeenCalledWith("change", add.mock.calls[0][1]);
+    media.matches = false;
+    media.dispatchEvent(new Event("change"));
+    expect(menu.open).toBe(true);
+    expect(document.querySelector("[data-eva-fx-control]")).toBeNull();
   });
 
   it("marks the Japanese logo text as Japanese and keeps it on one line", () => {

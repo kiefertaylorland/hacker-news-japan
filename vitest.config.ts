@@ -12,6 +12,8 @@ export default defineConfig({
     },
   },
   test: {
+    // Keep local coverage workers from competing with the tooling fixtures.
+    ...(process.env.CI || process.env.VITEST_MAX_WORKERS ? {} : { maxWorkers: 2 }),
     environment: "jsdom",
     setupFiles: ["./tests/setup.ts"],
     exclude: [...configDefaults.exclude, "tests/integration/**", "tests/e2e/**", "stryker-tmp/**"],
