@@ -128,9 +128,10 @@ test.describe("touch and responsive accessibility", () => {
 test("keyboard focus is visible on Evangelion-styled controls", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator("article.story-row").first()).toBeVisible();
-  // In tab order: appearance controls, then the filter and sort controls.
+  await expect(page.locator("[data-eva-theme-control]")).toHaveCount(0);
+  // In tab order: last navigation link, FX, then the filter and sort controls.
   const targets = [
-    page.getByRole("combobox", { name: "Theme", exact: true }),
+    page.getByRole("navigation", { name: "Main navigation" }).getByRole("link", { name: "Profile" }),
     page.getByRole("checkbox", { name: "FX", exact: true }),
     page.getByRole("radio", { name: "All Stories", exact: true }),
     page.getByRole("combobox", { name: "Date range" }),
@@ -152,16 +153,24 @@ test("Evangelion preferences persist and FX respect reduced motion", async ({ pa
   const theme = page.getByRole("combobox", { name: "Theme", exact: true });
   const fx = page.getByRole("checkbox", { name: "FX", exact: true });
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  await expect(theme).toHaveValue("original");
+  await expect(theme).toHaveCount(0);
+  await expect(root).toHaveAttribute("data-eva-theme", "original");
   await expect(fx).toBeChecked();
   await expect(root).toHaveAttribute("data-eva-fx", "on");
-  for (const value of ["modern", "mono"]) {
-    await theme.selectOption(value);
-    await expect(root).toHaveAttribute("data-eva-theme", value);
+  for (const value of ["modern", "mono", "materia"]) {
+    await page.evaluate((theme) => {
+      localStorage.setItem("kl-evangelion", JSON.stringify({ theme, fx: true }));
+    }, value);
+    await page.reload();
+    await expect(root).toHaveAttribute("data-eva-fx", "on");
+    await expect(root).toHaveAttribute("data-eva-theme", "original");
+    await expect(theme).toHaveCount(0);
+    await expect(fx).toBeChecked();
   }
   await fx.uncheck();
   await page.reload();
-  await expect(theme).toHaveValue("mono");
+  await expect(theme).toHaveCount(0);
+  await expect(root).toHaveAttribute("data-eva-theme", "original");
   await expect(fx).not.toBeChecked();
   await expect(root).toHaveAttribute("data-eva-fx", "off");
   await fx.check();
