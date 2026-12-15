@@ -406,3 +406,24 @@
   }
   .story-motion .text-xs { font-size: var(--site-meta); line-height: 1.5; }
 }
+
+/* Original screen composition. */
+@media screen {
+  #main-content > :is(section,article,form), #main-content form[role=search] {
+    padding: clamp(.75rem, 2vw, 1.5rem);
+    border-top: 3px solid var(--eva-accent);
+    background-color: var(--eva-surface);
+  }
+  #main-content .story-row {
+    padding: 1.25rem .875rem;
+    border: 1px solid var(--eva-rule);
+    border-inline-start: 3px solid var(--eva-line);
+    border-radius: 0;
+    background: var(--eva-surface);
+  }
+  #main-content .story-row:is(:hover,:focus-within) { border-inline-start-color: var(--eva-accent); }
+  #main-content .story-row :is(h2,h3) a { font: 600 1.125rem/1.4 var(--site-sans); color: var(--eva-ink); }
+  #main-content button[aria-pressed=true] { color: var(--eva-ok); border-color: currentColor; }
+  #main-content :is([role=status],time) { font: .875rem/1.5 var(--site-mono); }
+  .kl-header .kl-brand [lang=ja] { background: var(--eva-accent); color: var(--eva-bg); padding: .25rem .5rem; }
+}

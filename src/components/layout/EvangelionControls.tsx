@@ -21,14 +21,6 @@ export function EvangelionControls() {
     <details ref={menuRef} className="kl-controls-menu">
       <summary><SlidersHorizontalIcon aria-hidden="true" className="size-4" /> Settings</summary>
       <div className="eva-preferences kl-controls-menu__panel" role="group" aria-label="Appearance settings">
-        <label>
-          Theme
-          <select data-eva-theme-control="" defaultValue="original">
-            <option value="original">Original</option>
-            <option value="modern">Modern</option>
-            <option value="mono">Mono</option>
-          </select>
-        </label>
         <label><input data-eva-fx-control="" type="checkbox" defaultChecked /> FX</label>
       </div>
     </details>

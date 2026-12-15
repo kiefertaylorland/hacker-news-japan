@@ -1,7 +1,6 @@
 (() => {
   const root = document.documentElement;
   const key = "kl-evangelion";
-  const themes = new Set(["original", "modern", "mono"]);
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   let preference = readPreference();
 
@@ -9,7 +8,7 @@
     try {
       const saved = JSON.parse(value === undefined ? localStorage.getItem(key) : value);
       return {
-        theme: themes.has(saved?.theme) ? saved.theme : "original",
+        theme: "original",
         fx: typeof saved?.fx === "boolean" ? saved.fx : true,
       };
     } catch {
@@ -26,9 +25,6 @@
       shell.dataset.theme = preference.theme;
       shell.toggleAttribute("data-fui", preference.theme !== "original");
       shell.dataset.halation = effects ? "on" : "off";
-    }
-    for (const control of document.querySelectorAll("select[data-eva-theme-control]")) {
-      control.value = preference.theme;
     }
     for (const control of document.querySelectorAll("input[data-eva-fx-control]")) {
       control.checked = preference.fx;
@@ -52,10 +48,7 @@
   document.addEventListener("evangelion:controls-ready", render);
 
   document.addEventListener("change", ({ target }) => {
-    if (target.matches?.("select[data-eva-theme-control]") && themes.has(target.value)) {
-      preference.theme = target.value;
-      save();
-    } else if (target.matches?.("input[data-eva-fx-control]")) {
+    if (target.matches?.("input[data-eva-fx-control]")) {
       preference.fx = target.checked;
       save();
     }
