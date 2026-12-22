@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { NetworkStatus } from "./NetworkStatus";
-import { EvangelionControls } from "./EvangelionControls";
 import { VoteStatus } from "@/components/votes/VoteStatus";
 
 /** Full-height page wrapper with the shared max-width container and vertical rhythm. */
@@ -20,7 +19,6 @@ export function PageShell({ children, activePage }: { children: ReactNode; activ
             <Link className="nav-link" href="/saved" aria-current={activePage === "/saved" ? "page" : undefined}>Saved</Link>
             <Link className="nav-link" href="/profile" aria-current={activePage === "/profile" ? "page" : undefined}>Profile</Link>
           </nav>
-          <EvangelionControls />
         </div>
       </header>
       <main id="main-content" tabIndex={-1} className="kl-frame flex-1 space-y-6 pt-[var(--site-section)] sm:space-y-8">
