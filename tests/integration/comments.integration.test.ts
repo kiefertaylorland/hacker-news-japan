@@ -14,7 +14,15 @@ describe("comments through real Supabase", () => {
     vi.mocked(createClient).mockResolvedValue(client as never);
     await addComment(storyId, { id: owner.id, name: "Comment author", avatarUrl: null }, "Hello Japan");
     vi.mocked(createClient).mockResolvedValue(anonClient() as never);
-    expect(await listComments(storyId)).toEqual([expect.objectContaining({ author: "Comment author", body: "Hello Japan" })]);
+    expect(await listComments(storyId)).toEqual([expect.objectContaining({ author: "Unknown user", body: "Hello Japan" })]);
+  });
+  it("ignores a display name forged in the request and in user metadata", async () => {
+    const forgedStoryId = String(Date.now() + 1);
+    const { error } = await client.auth.updateUser({ data: { user_name: "victim" } });
+    expect(error).toBeNull();
+    vi.mocked(createClient).mockResolvedValue(client as never);
+    await addComment(forgedStoryId, { id: owner.id, name: "victim", avatarUrl: null }, "Spoof");
+    expect(await listComments(forgedStoryId)).toEqual([expect.objectContaining({ author: "Unknown user", body: "Spoof" })]);
   });
   it("rejects anonymous posting through PostgREST", async () => {
     vi.mocked(createClient).mockResolvedValue(anonClient() as never);
