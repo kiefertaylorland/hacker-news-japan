@@ -129,10 +129,9 @@ test("keyboard focus is visible on Evangelion-styled controls", async ({ page })
   await page.goto("/");
   await expect(page.locator("article.story-row").first()).toBeVisible();
   await expect(page.locator("[data-eva-theme-control]")).toHaveCount(0);
-  // In tab order: last navigation link, FX, then the filter and sort controls.
+  // In tab order: last navigation link, then the filter and sort controls.
   const targets = [
     page.getByRole("navigation", { name: "Main navigation" }).getByRole("link", { name: "Profile" }),
-    page.getByRole("checkbox", { name: "FX", exact: true }),
     page.getByRole("radio", { name: "All Stories", exact: true }),
     page.getByRole("combobox", { name: "Date range" }),
     page.getByRole("radio", { name: "Newest", exact: true }),
@@ -147,34 +146,33 @@ test("keyboard focus is visible on Evangelion-styled controls", async ({ page })
 });
 
 
-test("Evangelion preferences persist and FX respect reduced motion", async ({ page }) => {
+test("FX remain off despite legacy preferences or motion settings", async ({ page }) => {
   await page.goto("/");
   const root = page.locator("html");
-  const theme = page.getByRole("combobox", { name: "Theme", exact: true });
   const fx = page.getByRole("checkbox", { name: "FX", exact: true });
-  await page.emulateMedia({ reducedMotion: "no-preference" });
-  await expect(theme).toHaveCount(0);
+  // Fresh visitors and already-open pages must not expose the former control.
   await expect(root).toHaveAttribute("data-eva-theme", "original");
-  await expect(fx).toBeChecked();
-  await expect(root).toHaveAttribute("data-eva-fx", "on");
+  await expect(root).toHaveAttribute("data-eva-fx", "off");
+  await expect(fx).toHaveCount(0);
+  await expect(page.locator(".kl-controls-menu")).toHaveCount(0);
+  await page.evaluate(() => {
+    const value = JSON.stringify({ theme: "modern", fx: true });
+    localStorage.setItem("kl-evangelion", value);
+    window.dispatchEvent(new StorageEvent("storage", { key: "kl-evangelion", newValue: value }));
+  });
+  await expect(root).toHaveAttribute("data-eva-theme", "original");
+  await expect(root).toHaveAttribute("data-eva-fx", "off");
   for (const value of ["modern", "mono", "materia"]) {
     await page.evaluate((theme) => {
       localStorage.setItem("kl-evangelion", JSON.stringify({ theme, fx: true }));
     }, value);
     await page.reload();
-    await expect(root).toHaveAttribute("data-eva-fx", "on");
     await expect(root).toHaveAttribute("data-eva-theme", "original");
-    await expect(theme).toHaveCount(0);
-    await expect(fx).toBeChecked();
+    await expect(root).toHaveAttribute("data-eva-fx", "off");
+    await expect(fx).toHaveCount(0);
   }
-  await fx.uncheck();
-  await page.reload();
-  await expect(theme).toHaveCount(0);
-  await expect(root).toHaveAttribute("data-eva-theme", "original");
-  await expect(fx).not.toBeChecked();
-  await expect(root).toHaveAttribute("data-eva-fx", "off");
-  await fx.check();
-  await expect(root).toHaveAttribute("data-eva-fx", "on");
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await expect(root).toHaveAttribute("data-eva-fx", "off");
+  for (const reducedMotion of ["reduce", "no-preference"] as const) {
+    await page.emulateMedia({ reducedMotion });
+    await expect(root).toHaveAttribute("data-eva-fx", "off");
+  }
 });
