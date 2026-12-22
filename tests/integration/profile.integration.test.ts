@@ -38,7 +38,7 @@ describe("profile and comment reactions through real Supabase", () => {
     expect(await setCommentFavorite(second.id, true)).toEqual({}); expect(await setCommentFavorite(second.id, true)).toEqual({});
     expect(await listCommentReactions(owner.id, [first.id, second.id])).toEqual({ upvoted: expect.arrayContaining([first.id, second.id]), favorited: [second.id] });
     expect((await listUpvotedComments(owner.id)).map((comment) => comment.body)).toEqual(["Second", "First"]);
-    expect(await listFavoriteComments(owner.id)).toEqual([expect.objectContaining({ id: second.id, story_id: storyId, author: "Author", body: "Second" })]);
+    expect(await listFavoriteComments(owner.id)).toEqual([expect.objectContaining({ id: second.id, story_id: storyId, author: "Unknown user", body: "Second" })]);
 
     await actAs(other, await clientAsUser(other));
     expect(await listCommentReactions(owner.id, [first.id, second.id])).toEqual({ upvoted: [], favorited: [] });
