@@ -150,6 +150,18 @@ test("FX remain off despite legacy preferences or motion settings", async ({ pag
   await page.goto("/");
   const root = page.locator("html");
   const fx = page.getByRole("checkbox", { name: "FX", exact: true });
+  // Fresh visitors and already-open pages must not expose the former control.
+  await expect(root).toHaveAttribute("data-eva-theme", "original");
+  await expect(root).toHaveAttribute("data-eva-fx", "off");
+  await expect(fx).toHaveCount(0);
+  await expect(page.locator(".kl-controls-menu")).toHaveCount(0);
+  await page.evaluate(() => {
+    const value = JSON.stringify({ theme: "modern", fx: true });
+    localStorage.setItem("kl-evangelion", value);
+    window.dispatchEvent(new StorageEvent("storage", { key: "kl-evangelion", newValue: value }));
+  });
+  await expect(root).toHaveAttribute("data-eva-theme", "original");
+  await expect(root).toHaveAttribute("data-eva-fx", "off");
   for (const value of ["modern", "mono", "materia"]) {
     await page.evaluate((theme) => {
       localStorage.setItem("kl-evangelion", JSON.stringify({ theme, fx: true }));
