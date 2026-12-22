@@ -35,6 +35,7 @@ jobs:
       # The lockfile selects the CLI; JSON history parsing is tested for 2.117.0.
       # Dependency install scripts must not run in the job that later holds production secrets.
       - run: npm ci --ignore-scripts
+      # supabase/config.toml turns off the local mail server, which this job never needs.
       - name: Replay committed migrations on a disposable database
         if: '!inputs.check_only'
         run: |
