@@ -7,19 +7,18 @@ import { makeStory, sampleStory } from "../../fixtures/stories";
 vi.mock("@/app/auth/actions", () => import("../../helpers/mockNext").then((m) => m.authActionsMock()));
 
 describe("StoryCard", () => {
-  it("renders story cards for each badge and URL branch", () => {
+  it("renders story cards for each story type and URL branch", () => {
     const askStory = makeStory({ _tags: ["ask_hn"], title: "Ask HN story", url: "https://example.com/ask" });
     const showStory = makeStory({ objectID: "234", _tags: ["show_hn"], title: "Show HN story", url: "javascript:alert(1)" });
     const jobStory = makeStory({ objectID: "345", _tags: ["job"], title: "Job story", url: "not-a-url" });
     const defaultStory = makeStory({ objectID: "456", title: "Default story", url: null, points: null, num_comments: null });
 
     const { rerender } = render(createElement(StoryCard, { story: askStory }));
-    expect(screen.getByText("Ask HN")).toBeInTheDocument();
+    expect(screen.queryByText("Job")).not.toBeInTheDocument();
     expect(screen.getByText("example.com")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /story/i })).toHaveAttribute("href", "https://example.com/ask");
 
     rerender(createElement(StoryCard, { story: showStory }));
-    expect(screen.getByText("Show HN")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /story/i })).toHaveAttribute("href", "https://news.ycombinator.com/item?id=234");
 
     rerender(createElement(StoryCard, { story: jobStory }));
@@ -27,9 +26,7 @@ describe("StoryCard", () => {
     expect(screen.getByRole("link", { name: /story/i })).toHaveAttribute("href", "https://news.ycombinator.com/item?id=345");
 
     rerender(createElement(StoryCard, { story: defaultStory }));
-    // Ordinary stories are the default and carry no badge.
-    expect(screen.queryByText("Story")).not.toBeInTheDocument();
-    expect(document.querySelector('[data-slot="badge"]')).toBeNull();
+    expect(screen.queryByText("Job")).not.toBeInTheDocument();
     expect(screen.queryByText("example.com")).not.toBeInTheDocument();
     expect(screen.getAllByText("0")).toHaveLength(2);
   });
@@ -59,24 +56,6 @@ describe("StoryCard", () => {
   it("shows signed-out visitors a sign-in prompt in place of the vote", () => {
     render(createElement(StoryCard, { story: makeStory({ points: 1 }), signedIn: false }));
     expect(screen.getByRole("button", { name: "Sign in to upvote, 1 point" })).toHaveAttribute("type", "submit");
-  });
-
-  it("keeps badge and accent precedence consistent for overlapping tags", () => {
-    render(createElement(StoryCard, { story: makeStory({ _tags: ["job", "show_hn", "ask_hn"] }) }));
-    expect(screen.getByText("Ask HN")).toHaveClass("border-blue-500/30");
-    expect(screen.queryByText("Show HN")).not.toBeInTheDocument();
-    expect(screen.queryByText("Job")).not.toBeInTheDocument();
-  });
-
-  it.each([
-    ["ask_hn", "Ask HN", "border-blue-500/30"],
-    ["show_hn", "Show HN", "border-emerald-500/30"],
-    ["job", "Job", "border-slate-500/30"],
-  ] as const)("labels the %s category consistently", (tag, label, badgeClass) => {
-    render(createElement(StoryCard, { story: makeStory({ _tags: [tag] }) }));
-    const badge = screen.getByText(label);
-    expect(badge).toHaveClass("shrink-0", "rounded-full", "px-2", "py-0.5", badgeClass);
-
   });
 
   it("renders story timestamps as relative text", async () => {

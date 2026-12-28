@@ -26,7 +26,7 @@ describe("SavedStories", () => {
   it("shows an empty state when nothing is saved", () => {
     render(createElement(SavedStories, { user: authUser, stories: [], recommendations: [] }));
     expect(screen.getByText("No saved stories yet")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /Back to search/ })).toHaveAttribute("href", "/");
+    expect(screen.getByRole("link", { name: "Browse stories" })).toHaveAttribute("href", "/");
     expect(screen.getByText("Save stories to get recommendations")).toBeInTheDocument();
   });
 

@@ -10,7 +10,7 @@ describe("comment reactions", () => {
     render(<CommentReactions commentId="c1" upvoted favorited />);
     const upvote = screen.getByRole("button", { name: "Upvoted comment" });
     expect(upvote).toHaveAttribute("aria-pressed", "true"); expect(upvote).toHaveClass("text-hn"); expect(upvote).toBeDisabled();
-    expect(screen.getByRole("button", { name: "un-favorite" })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("button", { name: "Remove favorite" })).toHaveAttribute("aria-pressed", "true");
   });
   it("upvotes once and prevents repeated voting", async () => {
     vi.mocked(upvoteComment).mockResolvedValue({}); const user = userEvent.setup();
@@ -24,13 +24,13 @@ describe("comment reactions", () => {
   it("toggles favorites in both directions", async () => {
     vi.mocked(setCommentFavorite).mockResolvedValue({}); const user = userEvent.setup();
     render(<CommentReactions commentId="c1" upvoted={false} favorited={false} />);
-    const favorite = screen.getByRole("button", { name: "favorite" });
+    const favorite = screen.getByRole("button", { name: "Favorite" });
     expect(favorite).toHaveAttribute("aria-pressed", "false");
     await user.click(favorite);
-    await waitFor(() => expect(favorite).toHaveAccessibleName("un-favorite"));
+    await waitFor(() => expect(favorite).toHaveAccessibleName("Remove favorite"));
     expect(setCommentFavorite).toHaveBeenLastCalledWith("c1", true);
     await user.click(favorite);
-    await waitFor(() => expect(favorite).toHaveAccessibleName("favorite"));
+    await waitFor(() => expect(favorite).toHaveAccessibleName("Favorite"));
     expect(setCommentFavorite).toHaveBeenLastCalledWith("c1", false);
   });
   it("keeps state on returned and thrown errors", async () => {
@@ -40,10 +40,10 @@ describe("comment reactions", () => {
     render(<CommentReactions commentId="c1" upvoted={false} favorited={false} />);
     await user.click(screen.getByRole("button", { name: "Upvote comment" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("Sign in to upvote.");
-    await user.click(screen.getByRole("button", { name: "favorite" }));
+    await user.click(screen.getByRole("button", { name: "Favorite" }));
     await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("Could not update. Please try again."));
     expect(screen.getByRole("button", { name: "Upvote comment" })).toHaveAttribute("aria-pressed", "false");
-    expect(screen.getByRole("button", { name: "favorite" })).toHaveAttribute("aria-pressed", "false");
+    expect(screen.getByRole("button", { name: "Favorite" })).toHaveAttribute("aria-pressed", "false");
   });
   it("disables both controls and clears errors while a change is saving", async () => {
     vi.mocked(upvoteComment).mockResolvedValueOnce({ error: "Try again" });
@@ -53,11 +53,11 @@ describe("comment reactions", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent("Try again");
     let resolve!: (value: { error?: string }) => void;
     vi.mocked(setCommentFavorite).mockReturnValueOnce(new Promise((r) => { resolve = r; }));
-    await user.click(screen.getByRole("button", { name: "favorite" }));
+    await user.click(screen.getByRole("button", { name: "Favorite" }));
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Upvote comment" })).toBeDisabled();
-    expect(screen.getByRole("button", { name: "favorite" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Favorite" })).toBeDisabled();
     await act(async () => { resolve({}); });
-    expect(screen.getByRole("button", { name: "un-favorite" })).toBeEnabled();
+    expect(screen.getByRole("button", { name: "Remove favorite" })).toBeEnabled();
   });
 });

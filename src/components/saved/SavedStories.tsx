@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { BookmarkStatus } from "@/components/stories/BookmarkStatus";
 import { Button } from "@/components/ui/button";
-import { ArrowLeftIcon } from "lucide-react";
 import { StoryGrid } from "@/components/stories/StoryGrid";
 import { UserMenu } from "@/components/auth/UserMenu";
 import { PageHeader } from "@/components/layout/PageHeader";
@@ -36,17 +35,7 @@ export function SavedStories({ user, stories, recommendations }: SavedStoriesPro
   return (
     <PageShell activePage="/saved">
       <PageHeader
-        eyebrow={
-          <Link
-            href="/"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.2em] text-hn hover:text-hn"
-          >
-            <ArrowLeftIcon className="h-3.5 w-3.5" />
-            Back to search
-          </Link>
-        }
         title={<h1 id="saved-heading" tabIndex={-1} className="text-4xl font-bold tracking-tight text-slate-100">Saved stories</h1>}
-        description="Stories you bookmarked, newest first."
         actions={<UserMenu user={user} next="/saved" />}
       />
 
@@ -65,12 +54,9 @@ export function SavedStories({ user, stories, recommendations }: SavedStoriesPro
       />
 
       <section aria-labelledby="recommendations-heading" className="space-y-4">
-        <div className="space-y-2">
-          <h2 id="recommendations-heading" className="text-2xl font-bold tracking-tight text-slate-100">
-            Recommended for you
-          </h2>
-          <p className="text-sm text-muted-foreground">Japan stories related to topics in your saved posts.</p>
-        </div>
+        <h2 id="recommendations-heading" className="text-2xl font-bold tracking-tight text-slate-100">
+          Recommended for you
+        </h2>
         {recommendations === null ? (
           <ErrorAlert><p>Could not load recommendations.</p><a href="/saved" className="inline-flex min-h-11 items-center underline underline-offset-4">Retry recommendations</a></ErrorAlert>
         ) : (

@@ -51,7 +51,7 @@ export function FilterBar({
           >
             <SelectValue />
           </SelectTrigger>
-          <SelectContent className="border-white/10 bg-popover/95 backdrop-blur-md">
+          <SelectContent className="border-white/10 bg-popover">
             {DATE_RANGE_OPTIONS.map((option) => (
               <SelectItem
                 key={option.value}

@@ -6,7 +6,7 @@ export const HITS_PER_PAGE = 30;
 export const CLIENT_SORT_WINDOW = 300;
 
 export const STORY_TYPE_OPTIONS: { label: string; value: StoryType }[] = [
-  { label: "All Stories", value: "all" },
+  { label: "All", value: "all" },
   { label: "Stories", value: "story" },
   { label: "Ask HN", value: "ask_hn" },
   { label: "Show HN", value: "show_hn" },

@@ -59,7 +59,8 @@ describe("Dashboard", () => {
     render(createElement(Dashboard, { initialResults: sampleResults }));
 
     expect(useSearchMock).toHaveBeenCalledWith(sampleResults, undefined);
-    expect(screen.getByRole("heading", { level: 1, name: "Hacker News Japan" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: "Stories about Japan" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Clear filters" })).toBeInTheDocument();
     expect(screen.getByDisplayValue("tokyo")).toBeInTheDocument();
     expect(screen.getByText("Building in Japan")).toBeInTheDocument();
     expect(screen.getByRole("main")).toBeInTheDocument();
@@ -217,10 +218,9 @@ describe("Dashboard", () => {
 describe("DashboardSkeleton", () => {
   it("renders header, control, and grid placeholders", () => {
     const { container } = render(createElement(DashboardSkeleton));
-    const heading = screen.getByRole("heading", { level: 1, name: "Hacker News Japan" });
-    expect(heading.querySelector('[lang="ja"]')).toHaveTextContent("日本");
-    expect(screen.getByText("Japan")).toBeInTheDocument();
-    expect(screen.getByText(/Browse, search, and filter/)).toBeInTheDocument();
+    const heading = screen.getByRole("heading", { level: 1, name: "Stories about Japan" });
+    // No description is given, so the header holds the title alone.
+    expect(heading.closest("header")!.querySelector("p")).toBeNull();
     expect(container.querySelectorAll(".rounded-xl").length).toBeGreaterThanOrEqual(10);
   });
 });

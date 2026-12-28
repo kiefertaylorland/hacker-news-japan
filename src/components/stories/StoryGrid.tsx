@@ -7,7 +7,6 @@ import { cn } from "@/lib/utils";
 import { StoryCard } from "./StoryCard";
 import { StoryCardSkeleton } from "./StoryCardSkeleton";
 import { EmptyState } from "@/components/layout/EmptyState";
-import { SearchXIcon } from "lucide-react";
 
 interface StoryGridProps {
   stories: HNStory[] | null;
@@ -51,7 +50,6 @@ export const StoryGrid = memo(function StoryGrid({
   if (!stories || stories.length === 0) {
     return (
       <EmptyState
-        icon={<SearchXIcon />}
         title={emptyTitle}
         description={emptyDescription}
       >{emptyAction}</EmptyState>

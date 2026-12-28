@@ -38,7 +38,7 @@ describe("discussion UI", () => {
     expect(screen.getByText("HTTPS")).toHaveAttribute("href", "https://example.com");
     expect(screen.getByText("Relative")).not.toHaveAttribute("href");
     expect(container.querySelector("iframe")).toBeNull();
-    expect(screen.getByText("formatted").parentElement).toHaveTextContent("formatted ·");
+    expect(screen.getByText("formatted").parentElement).toHaveTextContent(/^formatted .+ ago$/);
   });
 
   it("posts comments, clears only successful submissions and displays failures", async () => {

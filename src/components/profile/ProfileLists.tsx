@@ -24,10 +24,10 @@ export function ProfileCommentList({ comments }: { comments: ProfileComment[] })
     <ul className="divide-y divide-border rounded-lg border border-border bg-card">
       {comments.map((comment) => (
         <li key={comment.id} className="space-y-3 p-5">
-          <div className="flex flex-wrap gap-x-1 text-xs leading-6 text-muted-foreground">
-            <span>{comment.author}</span>{" · "}
-            <span suppressHydrationWarning>{formatRelativeTime(comment.created_at)}</span>{" · on: "}
-            <Link href={`/stories/${comment.story_id}`} className="text-hn hover:underline">discussion</Link>
+          <div className="flex flex-wrap gap-x-4 text-xs leading-6 text-muted-foreground">
+            <span>{comment.author}</span>{" "}
+            <span suppressHydrationWarning>{formatRelativeTime(comment.created_at)}</span>{" "}
+            <Link href={`/stories/${comment.story_id}`} className="text-hn hover:underline">View discussion</Link>
           </div>
           <p className="whitespace-pre-wrap wrap-break-word text-sm leading-7">{comment.body}</p>
         </li>
