@@ -52,26 +52,24 @@ async function DiscussionContent({ params }: Props) {
   return (
     <PageShell>
       <PageHeader
-        eyebrow={<Link href="/" className="inline-flex min-h-11 items-center text-sm text-hn hover:underline">Back to search</Link>}
         title={<h1 className="story-title max-w-3xl wrap-break-word text-2xl font-semibold leading-tight tracking-tight sm:text-3xl">{story.title}</h1>}
         description={<>
-          {story.points != null && <>{story.points} {story.points === 1 ? "point" : "points"}</>}
-          {story.author && <> by {story.author}</>}
-          {story.created_at && <> · <time dateTime={story.created_at} title={formatExactTime(story.created_at)} suppressHydrationWarning>{formatRelativeTime(story.created_at)}</time></>}
-          {articleUrl && <> · <a href={articleUrl} target="_blank" rel="noopener noreferrer" className="text-hn underline-offset-4 hover:underline">Read the article{" "}<span className="text-muted-foreground">({getDomain(articleUrl)})</span></a></>}
+          {story.points != null && <span>{story.points} {story.points === 1 ? "point" : "points"}</span>}
+          {story.author && <span>{" by "}{story.author}</span>}
+          {story.created_at && <>{" "}<time dateTime={story.created_at} title={formatExactTime(story.created_at)} suppressHydrationWarning>{formatRelativeTime(story.created_at)}</time></>}
+          {articleUrl && <>{" "}<a href={articleUrl} target="_blank" rel="noopener noreferrer" className="text-hn underline-offset-4 hover:underline">Read the article{" "}<span className="text-muted-foreground">({getDomain(articleUrl)})</span></a></>}
         </>}
         actions={<UserMenu user={user} next={`/stories/${id}`} />}
       />
       <section aria-labelledby="comments-heading" className="mx-auto w-full max-w-3xl space-y-5">
       <h2 id="comments-heading" className="text-xl font-semibold">Comments</h2>
-      <p className="mb-4 text-sm text-muted-foreground">Comments posted here are shared on Hacker News Japan.</p>
-      {user ? <CommentForm storyId={id} /> : <p className="mb-5">Sign in to leave a comment.</p>}
+      {user ? <><p className="text-sm text-muted-foreground">Comments posted here are shared on Hacker News Japan.</p><CommentForm storyId={id} /></> : <p className="mb-5">Sign in to leave a comment.</p>}
       {localComments.length === 0 && story.children.length === 0 && <p>No comments yet.</p>}
       <ul className="space-y-5">
         {localComments.map((comment) => (
           <li key={comment.id} className="space-y-3 border-l-2 border-border pl-4">
-            <div className="text-xs text-muted-foreground"><span>{comment.author}</span>{" · "}<time dateTime={comment.created_at} title={formatExactTime(comment.created_at)} suppressHydrationWarning>{formatRelativeTime(comment.created_at)}</time>{" · Hacker News Japan"}
-              {user && <>{" · "}<CommentReactions commentId={comment.id} upvoted={reactions.upvoted.includes(comment.id)} favorited={reactions.favorited.includes(comment.id)} /></>}
+            <div className="flex flex-wrap items-center gap-x-4 text-xs text-muted-foreground"><span>{comment.author}</span>{" "}<time dateTime={comment.created_at} title={formatExactTime(comment.created_at)} suppressHydrationWarning>{formatRelativeTime(comment.created_at)}</time>{" "}<span>Hacker News Japan</span>
+              {user && <>{" "}<CommentReactions commentId={comment.id} upvoted={reactions.upvoted.includes(comment.id)} favorited={reactions.favorited.includes(comment.id)} /></>}
             </div>
             <p className="whitespace-pre-wrap wrap-break-word text-sm leading-7">{comment.body}</p>
           </li>

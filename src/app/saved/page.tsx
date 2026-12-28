@@ -1,5 +1,4 @@
 import { Suspense } from "react";
-import { BookmarkIcon } from "lucide-react";
 import { SignInPrompt } from "@/components/auth/SignInPrompt";
 import { PageShell } from "@/components/layout/PageShell";
 import { PageHeader } from "@/components/layout/PageHeader";
@@ -26,9 +25,7 @@ export default function SavedPage() {
 
 function SavedSkeleton() {
   return <PageShell activePage="/saved">
-    <PageHeader eyebrow="Your reading list" title={<h1 className="text-4xl font-bold tracking-tight">Saved stories</h1>}
-      description="Stories you bookmarked, newest first." actions={<Skeleton className="h-11 w-40" />} />
-    <div className="min-h-6" />
+    <PageHeader title={<h1 className="text-4xl font-bold tracking-tight">Saved stories</h1>} actions={<Skeleton className="h-11 w-40" />} />
     <StoryGrid stories={null} isLoading />
   </PageShell>;
 }
@@ -39,9 +36,8 @@ async function SavedContent() {
   if (!user) {
     return (
       <SignInPrompt
-        icon={<BookmarkIcon />}
         title="Sign in to see saved stories"
-        description="Bookmarks are tied to your GitHub account."
+        description="Save stories and come back to them here."
         next="/saved"
       />
     );
@@ -52,8 +48,7 @@ async function SavedContent() {
     stories = await listBookmarks(user.id);
   } catch {
     return <PageShell activePage="/saved">
-      <PageHeader eyebrow="Your reading list" title={<h1 className="text-4xl font-bold tracking-tight">Saved stories</h1>}
-        description="Your bookmarks are tied to your GitHub account." actions={<UserMenu user={user} next="/saved" />} />
+      <PageHeader title={<h1 className="text-4xl font-bold tracking-tight">Saved stories</h1>} actions={<UserMenu user={user} next="/saved" />} />
       <ErrorAlert>Could not load saved stories. Your bookmarks have not been changed.</ErrorAlert>
       <a href="/saved" className="nav-link underline">Retry saved stories</a>
     </PageShell>;

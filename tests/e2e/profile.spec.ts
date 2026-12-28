@@ -4,7 +4,7 @@ import { test } from "./helpers/localSession";
 // Next keeps previously visited routes mounted but hidden, so the discussion page's copy of a comment lingers.
 const visibleText = (page: Page, text: string) => page.getByText(text, { exact: true }).filter({ visible: true });
 
-test("profile shows the user, creation time, and upvoted and favorite submissions and comments", async ({ signedInPage: page }) => {
+test("profile shows the user, creation time, and upvoted, saved and favorite items", async ({ signedInPage: page }) => {
   await page.goto("/");
   // Not the first card: upvotes.spec.ts votes on that one in parallel and asserts its exact count.
   const card = page.locator("article.group").nth(2);
@@ -25,19 +25,16 @@ test("profile shows the user, creation time, and upvoted and favorite submission
   const comment = page.getByRole("listitem").filter({ hasText: body });
   await comment.getByRole("button", { name: "Upvote comment" }).click();
   await expect(comment.getByRole("button", { name: "Upvoted comment" })).toBeDisabled();
-  await comment.getByRole("button", { name: "favorite", exact: true }).click();
-  await expect(comment.getByRole("button", { name: "un-favorite" })).toBeVisible();
+  await comment.getByRole("button", { name: "Favorite", exact: true }).click();
+  await expect(comment.getByRole("button", { name: "Remove favorite" })).toBeVisible();
   await page.reload();
   await expect(page.getByRole("listitem").filter({ hasText: body }).getByRole("button", { name: "Upvoted comment" })).toHaveAttribute("aria-pressed", "true");
 
   await page.getByRole("link", { name: /@example\.com$/ }).click();
   await expect(page).toHaveURL(/\/profile$/);
-  const profile = page.getByRole("table", { name: "Profile" }).filter({ visible: true });
-  await expect(profile.getByRole("row", { name: /^user: integration-test-/ })).toBeVisible();
-  await expect(profile.locator("time")).toHaveText(/^\w+ \d{1,2}, \d{4} at \d{1,2}:\d{2}:\d{2} [AP]M UTC$/);
+  await expect(page.getByText(/^Joined \w+ \d{1,2}, \d{4}$/).filter({ visible: true })).toBeVisible();
 
-  // Scope view selection by its URL: comments have two distinct destinations,
-  // and the controls remain usable if their presentation moves out of the account table.
+  // Scope view selection by its URL, which stays stable if a list is renamed.
   const selectView = async (view: string) => {
     await page.locator(`a[href="/profile?view=${view}"]`).filter({ visible: true }).click();
     await expect(page).toHaveURL(new RegExp(`/profile\\?view=${view}$`));
@@ -45,10 +42,10 @@ test("profile shows the user, creation time, and upvoted and favorite submission
   };
   const activity = page.getByRole("region", { name: "Reading activity" }).filter({ visible: true });
   await selectView("upvoted-submissions");
-  await expect(activity.getByRole("heading", { name: "Upvoted submissions" })).toBeVisible();
+  await expect(activity.getByRole("heading", { name: "Upvoted stories" })).toBeVisible();
   await expect(activity.getByRole("article", { name: title, exact: true }).getByRole("link", { name: title, exact: true })).toBeVisible();
   await selectView("favorite-submissions");
-  await expect(activity.getByRole("heading", { name: "Favorite submissions" })).toBeVisible();
+  await expect(activity.getByRole("heading", { name: "Saved stories" })).toBeVisible();
   await expect(activity.getByRole("article", { name: title, exact: true }).getByRole("link", { name: title, exact: true })).toBeVisible();
   await selectView("upvoted-comments");
   await expect(activity.getByRole("heading", { name: "Upvoted comments" })).toBeVisible();

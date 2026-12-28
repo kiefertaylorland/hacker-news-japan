@@ -2,7 +2,7 @@ import { expect } from "@playwright/test";
 import { test } from "./helpers/localSession";
 import { makeResults, makeStory } from "../fixtures/stories";
 
-test("search refresh, retry, empty results, chips, pagination and history retain useful state", async ({ signedInPage: page }) => {
+test("search refresh, retry, empty results, clearing, pagination and history retain useful state", async ({ signedInPage: page }) => {
   let fail = false;
   let empty = false;
   let release: (() => void) | undefined;
@@ -18,9 +18,9 @@ test("search refresh, retry, empty results, chips, pagination and history retain
   await expect(page.getByRole("article", { name: "Editorial Japan result" })).toBeVisible();
   await page.getByRole("combobox", { name: "Date range" }).click();
   await page.getByRole("option", { name: "Past Week" }).click();
-  await expect(page.getByRole("button", { name: "Remove When: Past Week" })).toBeVisible();
+  await expect(page.getByRole("combobox", { name: "Date range" })).toContainText("Past Week");
   await page.getByRole("radio", { name: "Points", exact: true }).click();
-  await expect(page.getByRole("button", { name: "Remove Sort: Points" })).toBeVisible();
+  await expect(page.getByRole("radio", { name: "Points", exact: true })).toHaveAttribute("data-state", "on");
   await page.getByRole("radio", { name: "Newest", exact: true }).click();
   await expect(page.getByRole("button", { name: "Next", exact: true })).toBeEnabled();
   fail = true;
@@ -42,11 +42,10 @@ test("search refresh, retry, empty results, chips, pagination and history retain
   await expect(page.getByText("No stories found")).toBeVisible();
   await page.getByRole("button", { name: "Clear filters and browse stories" }).click();
   await expect(search).toHaveValue("");
-  await expect(page.getByRole("button", { name: /Remove Search:/ })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Clear filters", exact: true })).toHaveCount(0);
   await page.getByRole("radio", { name: "Jobs", exact: true }).click();
-  await expect(page.getByRole("button", { name: "Remove Type: Jobs" })).toBeVisible();
-  await page.getByRole("button", { name: "Reset all" }).click();
-  await expect(page.getByRole("radio", { name: "All Stories", exact: true })).toHaveAttribute("data-state", "on");
+  await page.getByRole("button", { name: "Clear filters", exact: true }).click();
+  await expect(page.getByRole("radio", { name: "All", exact: true })).toHaveAttribute("data-state", "on");
 });
 
 test("failed save and unsave roll back, retry, persist and recover keyboard focus", async ({ signedInPage: page }) => {
@@ -132,7 +131,7 @@ test("keyboard focus is visible on Evangelion-styled controls", async ({ page })
   // In tab order: last navigation link, then the filter and sort controls.
   const targets = [
     page.getByRole("navigation", { name: "Main navigation" }).getByRole("link", { name: "Profile" }),
-    page.getByRole("radio", { name: "All Stories", exact: true }),
+    page.getByRole("radio", { name: "All", exact: true }),
     page.getByRole("combobox", { name: "Date range" }),
     page.getByRole("radio", { name: "Newest", exact: true }),
   ];

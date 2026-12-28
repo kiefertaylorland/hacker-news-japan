@@ -37,20 +37,20 @@ describe("profile page", () => {
     expect(metadata.title).toContain("Profile");
   });
 
-  it("shows the user name, creation date and timestamp, and private list links like HN", async () => {
+  it("shows the user name, join date and private list links", async () => {
     await renderServerPage(page());
-    const table = screen.getByRole("table", { name: "Profile" });
-    expect(within(table).getByRole("row", { name: "user: octocat" })).toBeInTheDocument();
-    const created = within(table).getByRole("row", { name: /^created:/ });
-    expect(within(created).getByText("October 4, 2026 at 1:02:03 AM UTC")).toHaveAttribute("dateTime", "2026-10-04T01:02:03Z");
-    expect(within(table).getByRole("link", { name: "upvoted submissions" })).toHaveAttribute("href", "/profile?view=upvoted-submissions");
-    expect(within(table).getByRole("link", { name: "favorite submissions" })).toHaveAttribute("href", "/profile?view=favorite-submissions");
-    expect(within(table).getAllByRole("link", { name: "comments" }).map((link) => link.getAttribute("href")))
-      .toEqual(["/profile?view=upvoted-comments", "/profile?view=favorite-comments"]);
-    expect(within(table).getAllByRole("row").slice(2).map((row) => row.textContent)).toEqual([
-      "upvoted submissions / comments (private)", "favorite submissions / comments (private)",
+    expect(screen.getAllByText("octocat")).toHaveLength(1);
+    // The date is shown in UTC, whatever the server's own time zone.
+    expect(screen.getByText("October 4, 2026")).toHaveAttribute("dateTime", "2026-10-04T01:02:03Z");
+    const links = within(screen.getByRole("navigation", { name: "Your lists" })).getAllByRole("link");
+    expect(links.map((link) => [link.textContent, link.getAttribute("href")])).toEqual([
+      ["Upvoted stories", "/profile?view=upvoted-submissions"],
+      ["Upvoted comments", "/profile?view=upvoted-comments"],
+      ["Saved stories", "/profile?view=favorite-submissions"],
+      ["Favorite comments", "/profile?view=favorite-comments"],
     ]);
-    expect(within(table).getByRole("link", { name: "upvoted submissions" })).not.toHaveAttribute("aria-current");
+    expect(screen.getByText("Only you can see these lists.")).toBeInTheDocument();
+    for (const link of links) expect(link).not.toHaveAttribute("aria-current");
     expect(within(screen.getByRole("main")).queryByRole("list")).not.toBeInTheDocument();
     expect(listUpvotedStories).not.toHaveBeenCalled();
   });
@@ -58,9 +58,9 @@ describe("profile page", () => {
   it("lists upvoted submissions with discussion links", async () => {
     await renderServerPage(page("upvoted-submissions"));
     expect(listUpvotedStories).toHaveBeenCalledWith(authUser.id);
-    expect(screen.getByRole("link", { name: "upvoted submissions" })).toHaveAttribute("aria-current", "page");
-    expect(screen.getByRole("link", { name: "favorite submissions" })).not.toHaveAttribute("aria-current");
-    expect(screen.getByRole("heading", { name: "Upvoted submissions" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Upvoted stories" })).toHaveAttribute("aria-current", "page");
+    expect(screen.getByRole("link", { name: "Saved stories" })).not.toHaveAttribute("aria-current");
+    expect(screen.getByRole("heading", { name: "Upvoted stories" })).toBeInTheDocument();
     const item = within(screen.getByRole("region", { name: "Reading activity" })).getByRole("article");
     expect(within(item).getByRole("link", { name: "Upvoted story" })).toHaveAttribute("href", "https://www.example.com/post");
     expect(item).toHaveTextContent("example.com");
@@ -73,7 +73,7 @@ describe("profile page", () => {
   it("lists favorite submissions from bookmarks, falling back to HN links and zero counts", async () => {
     await renderServerPage(page("favorite-submissions"));
     expect(listBookmarks).toHaveBeenCalledWith(authUser.id);
-    expect(screen.getByRole("heading", { name: "Favorite submissions" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Saved stories" })).toBeInTheDocument();
     const item = within(screen.getByRole("region", { name: "Reading activity" })).getByRole("article");
     expect(within(item).getByRole("link", { name: "Favorite story" })).toHaveAttribute("href", "https://news.ycombinator.com/item?id=12");
     expect(item).not.toHaveTextContent("(");
@@ -86,12 +86,12 @@ describe("profile page", () => {
   it("lists upvoted comments as plain text with a link to their discussion", async () => {
     await renderServerPage(page("upvoted-comments"));
     expect(listUpvotedComments).toHaveBeenCalledWith(authUser.id);
-    expect(screen.getAllByRole("link", { name: "comments" })[0]).toHaveAttribute("aria-current", "page");
+    expect(screen.getByRole("link", { name: "Upvoted comments" })).toHaveAttribute("aria-current", "page");
     expect(screen.getByRole("heading", { name: "Upvoted comments" })).toBeInTheDocument();
     const item = within(screen.getByRole("region", { name: "Reading activity" })).getByRole("listitem");
     expect(within(item).getByText("<b>Great</b> post")).toBeInTheDocument();
-    expect(item).toHaveTextContent(/^alice · .+ ago · on: discussion<b>Great<\/b> post$/);
-    expect(within(item).getByRole("link", { name: "discussion" })).toHaveAttribute("href", "/stories/456");
+    expect(item).toHaveTextContent(/^alice .+ ago View discussion<b>Great<\/b> post$/);
+    expect(within(item).getByRole("link", { name: "View discussion" })).toHaveAttribute("href", "/stories/456");
   });
 
   it("lists favorite comments", async () => {

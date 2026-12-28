@@ -31,7 +31,7 @@ export function CommentReactions({ commentId, ...initial }: Reactions & { commen
       </button>
       <button type="button" aria-pressed={reactions.favorited} disabled={pending} className="inline-flex min-h-6 items-center px-1 hover:text-hn hover:underline"
         onClick={() => save(() => setCommentFavorite(commentId, !reactions.favorited), { favorited: !reactions.favorited })}>
-        {reactions.favorited ? "un-favorite" : "favorite"}
+        {reactions.favorited ? "Remove favorite" : "Favorite"}
       </button>
       {error && <span role="alert" className="text-red-300">{error}</span>}
     </span>

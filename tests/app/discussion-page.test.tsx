@@ -44,10 +44,10 @@ describe("discussion page", () => {
     expect(listCommentReactions).toHaveBeenCalledWith(authUser.id, ["local-1", "local-2"]);
     const [first, second] = within(screen.getByRole("main")).getAllByRole("listitem");
     expect(within(first).getByRole("button", { name: "Upvoted comment" })).toHaveAttribute("aria-pressed", "true");
-    expect(within(first).getByRole("button", { name: "favorite" })).toHaveAttribute("aria-pressed", "false");
+    expect(within(first).getByRole("button", { name: "Favorite" })).toHaveAttribute("aria-pressed", "false");
     expect(within(second).getByRole("button", { name: "Upvote comment" })).toHaveAttribute("aria-pressed", "false");
-    expect(within(second).getByRole("button", { name: "un-favorite" })).toHaveAttribute("aria-pressed", "true");
-    expect(within(first).getByText("First").parentElement).toHaveTextContent(/^First · .+ ago · Hacker News Japan · favorite$/);
+    expect(within(second).getByRole("button", { name: "Remove favorite" })).toHaveAttribute("aria-pressed", "true");
+    expect(within(first).getByText("First").parentElement).toHaveTextContent(/^First .+ ago Hacker News Japan Favorite$/);
   });
   it("hides comment reactions from anonymous readers", async () => {
     vi.mocked(listComments).mockResolvedValue([{ id: "local-1", author: "First", body: "One", created_at: sampleStory.created_at }]);
@@ -84,7 +84,7 @@ describe("discussion page", () => {
     await renderServerPage(page());
     expect(screen.getByRole("heading", { level: 1, name: "Japan discussion" })).toHaveClass("story-title");
     const header = screen.getByRole("heading", { level: 1 }).closest("header")!;
-    expect(header).toHaveTextContent(/1 point by pg · .+ ago · Read the article \(example\.com\)/);
+    expect(header).toHaveTextContent(/1 point by pg .+ ago Read the article \(example\.com\)/);
     expect(within(header).getByRole("link", { name: "Read the article (example.com)" })).toHaveAttribute("href", "https://www.example.com/a");
     expect(header.querySelector("time")).toHaveAttribute("title", "Mar 5, 2024, 6:07 AM UTC");
   });
@@ -103,7 +103,7 @@ describe("discussion page", () => {
     await renderServerPage(page());
     const parent = document.getElementById("comment-1")!.querySelector("details")!;
     expect(parent).toHaveAttribute("open");
-    expect(parent.querySelector("summary")).toHaveTextContent(/^HN author · .+ ago$/);
+    expect(parent.querySelector("summary")).toHaveTextContent(/^HN author .+ ago$/);
     expect(parent).toContainElement(screen.getByText("Reply"));
   });
   it("links back to search when the discussion cannot load", async () => {

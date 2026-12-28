@@ -19,8 +19,6 @@ My consulting work focuses on application security, LLM and agent security, and 
 - **GitHub sign-in** via Supabase Auth (cookie-based sessions, no passwords)
 - **Bookmarks**: save stories and revisit them at `/saved`
 - **Personalized recommendations**: discover related Japan stories on `/saved`, based on topics in your recent bookmarks; already-saved posts are excluded
-- **Staggered card animations** for a polished, modern feel
-- **Glassmorphism UI** with Tailwind CSS for an elegant design
 - **Responsive** and mobile-friendly interface
 
 ## Tech Stack

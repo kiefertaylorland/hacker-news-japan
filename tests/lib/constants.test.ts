@@ -4,7 +4,7 @@ import { DATE_RANGE_OPTIONS, SORT_BY_OPTIONS, STORY_TYPE_OPTIONS } from "@/lib/c
 describe("constants", () => {
   it("defines every story type option", () => {
     expect(STORY_TYPE_OPTIONS).toEqual([
-      { label: "All Stories", value: "all" },
+      { label: "All", value: "all" },
       { label: "Stories", value: "story" },
       { label: "Ask HN", value: "ask_hn" },
       { label: "Show HN", value: "show_hn" },

@@ -15,7 +15,7 @@ import { SortControls } from "@/components/search/SortControls";
 import { ResultsHeader } from "@/components/search/ResultsHeader";
 import { StoryGrid } from "@/components/stories/StoryGrid";
 import { Pagination } from "@/components/search/Pagination";
-import { ActiveFilters } from "@/components/search/ActiveFilters";
+import { ClearFilters } from "@/components/search/ClearFilters";
 import { BookmarkStatus } from "@/components/stories/BookmarkStatus";
 import { Button } from "@/components/ui/button";
 
@@ -97,7 +97,7 @@ export function Dashboard({
       <section aria-label="Search controls" className="editorial-panel space-y-4 p-3 sm:p-4">
         <SearchBar value={query} onChange={setQuery} />
 
-        <div className="flex flex-col gap-4 border-t border-white/8 pt-4">
+        <div className="flex flex-col gap-4">
           <FilterBar
             storyType={storyType}
             dateRange={dateRange}
@@ -105,9 +105,11 @@ export function Dashboard({
             onDateRangeChange={setDateRange}
           />
 
-          <SortControls sortBy={sortBy} onChange={setSortBy} />
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <SortControls sortBy={sortBy} onChange={setSortBy} />
+            <ClearFilters {...search} />
+          </div>
         </div>
-        <ActiveFilters {...search} />
       </section>
 
       {/* Auth error (from a failed sign-in redirect) */}
@@ -116,9 +118,9 @@ export function Dashboard({
       {error && <ErrorAlert><p>Couldn&apos;t reach Hacker News search. Check your connection and try again.</p>{results && <p>Previous results are still shown below.</p>}<Button variant="outline" className="mt-3" onClick={retry}>Retry search</Button></ErrorAlert>}
 
       <h2 ref={resultsHeadingRef} id="results-heading" tabIndex={-1} className="sr-only">Stories</h2>
-      <div role="status" aria-live="polite" aria-atomic="true" className="min-h-6 eva-instrument" data-eva-signal>
+      <div role="status" aria-live="polite" aria-atomic="true" className="min-h-6">
         {isLoading && <span className="sr-only">Loading stories</span>}
-        {error ? <span>{results ? "Previous results" : "Stories unavailable"}</span> : <ResultsHeader query={query} results={results} isLoading={isLoading} sortBy={sortBy} />}
+        {error ? <span className="sr-only">{results ? "Previous results" : "Stories unavailable"}</span> : <ResultsHeader results={results} isLoading={isLoading} sortBy={sortBy} />}
       </div>
 
       {/* Streamed bookmarks: stories render immediately and the save buttons appear once the ids

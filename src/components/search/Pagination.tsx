@@ -66,7 +66,7 @@ export function Pagination({
                 className={cn(
                   "h-8 w-8 border text-xs font-medium",
                   isActive
-                    ? "border-hn/40 bg-hn/15 text-hn shadow-[0_0_10px_rgba(255,102,0,0.12)] hover:bg-hn/20 hover:text-hn"
+                    ? "border-hn/40 bg-hn/15 text-hn hover:bg-hn/20 hover:text-hn"
                     : "border-white/10 bg-white/5 text-slate-400 hover:bg-white/10 hover:text-slate-200"
                 )}
               >
